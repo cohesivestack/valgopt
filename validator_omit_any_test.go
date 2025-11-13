@@ -1,0 +1,379 @@
+package valgopt
+
+import (
+	"testing"
+
+	"github.com/aarondl/opt/omit"
+	"github.com/cohesivestack/valgo"
+	"github.com/stretchr/testify/assert"
+)
+
+func TestValidatorOmitAnyNot(t *testing.T) {
+	val := omit.Val[any]{}
+	val.Set(10)
+	v := valgo.Is(OmitAny(val).Not().EqualTo(11))
+	assert.True(t, v.Valid())
+	assert.Empty(t, v.Errors())
+}
+
+func TestValidatorOmitAnyEqualToValid(t *testing.T) {
+	var v *valgo.Validation
+
+	val1 := omit.Val[any]{}
+	val1.Set(10)
+	v = valgo.Is(OmitAny(val1).EqualTo(10))
+	assert.True(t, v.Valid())
+	assert.Empty(t, v.Errors())
+
+	type X struct{ Value int }
+	x := X{Value: 10}
+	y := X{Value: 10}
+	val2 := omit.Val[any]{}
+	val2.Set(x)
+	v = valgo.Is(OmitAny(val2).EqualTo(y))
+	assert.True(t, v.Valid())
+	assert.Empty(t, v.Errors())
+
+	var a *int
+	var b *int
+	val3 := omit.Val[any]{}
+	val3.Set(a)
+	val4 := omit.Val[any]{}
+	val4.Set(b)
+	v = valgo.Is(OmitAny(val3).EqualTo(b))
+	assert.True(t, v.Valid())
+	assert.Empty(t, v.Errors())
+}
+
+func TestValidatorOmitAnyEqualToInvalid(t *testing.T) {
+	var v *valgo.Validation
+
+	val1 := omit.Val[any]{}
+	val1.Set(11)
+	v = valgo.Is(OmitAny(val1).EqualTo(10))
+	assert.False(t, v.Valid())
+	assert.Equal(t,
+		"Value 0 must be equal to \"10\"",
+		v.Errors()["value_0"].Messages()[0])
+
+	type X struct{ Value int }
+	x := X{Value: 10}
+	y := X{Value: 11}
+	val2 := omit.Val[any]{}
+	val2.Set(x)
+	v = valgo.Is(OmitAny(val2).EqualTo(y))
+	assert.False(t, v.Valid())
+	assert.Equal(t,
+		"Value 0 must be equal to \"{11}\"",
+		v.Errors()["value_0"].Messages()[0])
+
+	val3 := omit.Val[any]{}
+	val3.Set(10)
+	v = valgo.Is(OmitAny(val3).EqualTo(nil))
+	assert.False(t, v.Valid())
+	assert.Equal(t,
+		"Value 0 must be equal to \"<nil>\"",
+		v.Errors()["value_0"].Messages()[0])
+
+	// Both nil but different types
+	var a *int
+	var b *int64
+	val4 := omit.Val[any]{}
+	val4.Set(a)
+	v = valgo.Is(OmitAny(val4).EqualTo(b))
+	assert.False(t, v.Valid())
+	assert.Equal(t,
+		"Value 0 must be equal to \"<nil>\"",
+		v.Errors()["value_0"].Messages()[0])
+
+	// Test unset value
+	unsetVal := omit.Val[any]{}
+	v = valgo.Is(OmitAny(unsetVal).EqualTo(10))
+	assert.False(t, v.Valid())
+	assert.NotEmpty(t, v.Errors())
+}
+
+func TestValidatorOmitAnyNilValid(t *testing.T) {
+	var v *valgo.Validation
+
+	var a *int
+	val1 := omit.Val[any]{}
+	val1.Set(a)
+	v = valgo.Is(OmitAny(val1).Nil())
+	assert.True(t, v.Valid())
+	assert.Empty(t, v.Errors())
+
+	type X struct{}
+	var x *X
+	val2 := omit.Val[any]{}
+	val2.Set(x)
+	v = valgo.Is(OmitAny(val2).Nil())
+	assert.True(t, v.Valid())
+	assert.Empty(t, v.Errors())
+}
+
+func TestValidatorOmitAnyNilInvalid(t *testing.T) {
+	var v *valgo.Validation
+
+	val1 := omit.Val[any]{}
+	val1.Set(0)
+	v = valgo.Is(OmitAny(val1).Nil())
+	assert.False(t, v.Valid())
+	assert.Equal(t,
+		"Value 0 must be nil",
+		v.Errors()["value_0"].Messages()[0])
+
+	type X struct{}
+	x := X{}
+	val2 := omit.Val[any]{}
+	val2.Set(&x)
+	v = valgo.Is(OmitAny(val2).Nil())
+	assert.False(t, v.Valid())
+	assert.Equal(t,
+		"Value 0 must be nil",
+		v.Errors()["value_0"].Messages()[0])
+
+	// Test unset value
+	unsetVal := omit.Val[any]{}
+	v = valgo.Is(OmitAny(unsetVal).Nil())
+	assert.False(t, v.Valid())
+	assert.NotEmpty(t, v.Errors())
+}
+
+func TestValidatorOmitAnyPassingValid(t *testing.T) {
+	var v *valgo.Validation
+
+	valTen := omit.Val[any]{}
+	valTen.Set(10)
+	v = valgo.Is(OmitAny(valTen).Passing(func(val any) bool {
+		return val == 10
+	}))
+	assert.True(t, v.Valid())
+	assert.Empty(t, v.Errors())
+}
+
+func TestValidatorOmitAnyPassingInvalid(t *testing.T) {
+	var v *valgo.Validation
+
+	valTen := omit.Val[any]{}
+	valTen.Set(10)
+	v = valgo.Is(OmitAny(valTen).Passing(func(val any) bool {
+		return val == 9
+	}))
+	assert.False(t, v.Valid())
+	assert.Equal(t,
+		"Value 0 is not valid",
+		v.Errors()["value_0"].Messages()[0])
+
+	// Test unset value
+	unsetVal := omit.Val[any]{}
+	v = valgo.Is(OmitAny(unsetVal).Passing(func(val any) bool {
+		return val == 10
+	}))
+	assert.False(t, v.Valid())
+	assert.NotEmpty(t, v.Errors())
+}
+
+func TestValidatorOmitAnySetValid(t *testing.T) {
+	var v *valgo.Validation
+
+	val1 := omit.Val[any]{}
+	val1.Set(10)
+	v = valgo.Is(OmitAny(val1).Set())
+	assert.True(t, v.Valid())
+	assert.Empty(t, v.Errors())
+
+	type X struct{ Value int }
+	val2 := omit.Val[any]{}
+	val2.Set(X{Value: 10})
+	v = valgo.Is(OmitAny(val2).Set())
+	assert.True(t, v.Valid())
+	assert.Empty(t, v.Errors())
+}
+
+func TestValidatorOmitAnySetInvalid(t *testing.T) {
+	var v *valgo.Validation
+
+	unsetVal := omit.Val[any]{}
+	v = valgo.Is(OmitAny(unsetVal).Set())
+	assert.False(t, v.Valid())
+	assert.NotEmpty(t, v.Errors())
+}
+
+func TestValidatorOmitAnyOrOperatorWithIs(t *testing.T) {
+	var v *valgo.Validation
+
+	var _true = true
+	var _false = false
+
+	val := omit.Val[any]{}
+	val.Set(true)
+
+	// Testing Or operation with two valid conditions
+	v = valgo.Is(OmitAny(val).EqualTo(true).Or().EqualTo(true))
+	assert.True(t, v.Valid())
+	assert.Equal(t, _true || true, v.Valid())
+	assert.Empty(t, v.Errors())
+
+	// Testing Or operation with left invalid and right valid conditions
+	v = valgo.Is(OmitAny(val).EqualTo(false).Or().EqualTo(true))
+	assert.True(t, v.Valid())
+	assert.Equal(t, false || true, v.Valid())
+	assert.Empty(t, v.Errors())
+
+	// Testing Or operation with left valid and right invalid conditions
+	v = valgo.Is(OmitAny(val).EqualTo(true).Or().EqualTo(false))
+	assert.True(t, v.Valid())
+	assert.Equal(t, true || false, v.Valid())
+	assert.Empty(t, v.Errors())
+
+	// Testing Or operation with two invalid conditions
+	v = valgo.Is(OmitAny(val).EqualTo(false).Or().EqualTo(false))
+	assert.False(t, v.Valid())
+	assert.Equal(t, _false || false, v.Valid())
+	assert.NotEmpty(t, v.Errors())
+
+	// Testing And operation (default when no Or() function is used) with left valid and right invalid conditions
+	v = valgo.Is(OmitAny(val).EqualTo(true).EqualTo(false))
+	assert.False(t, v.Valid())
+	assert.Equal(t, true && false, v.Valid())
+	assert.NotEmpty(t, v.Errors())
+
+	// Testing combination of Not and Or operators with left valid and right invalid conditions
+	v = valgo.Is(OmitAny(val).Not().EqualTo(false).Or().EqualTo(false))
+	assert.True(t, v.Valid())
+	assert.Equal(t, !false || false, v.Valid())
+	assert.Empty(t, v.Errors())
+
+	// Testing combination of Not and Or operators with left invalid and right valid conditions
+	v = valgo.Is(OmitAny(val).Not().EqualTo(true).Or().EqualTo(true))
+	assert.True(t, v.Valid())
+	assert.Equal(t, !true || true, v.Valid())
+	assert.Empty(t, v.Errors())
+
+	// Testing multiple Or operations in sequence with the first condition being valid
+	v = valgo.Is(OmitAny(val).EqualTo(true).Or().EqualTo(false).Or().EqualTo(false))
+	assert.True(t, v.Valid())
+	assert.Equal(t, true || _false || false, v.Valid())
+	assert.Empty(t, v.Errors())
+
+	// Testing multiple Or operations in sequence with the last condition being valid
+	v = valgo.Is(OmitAny(val).EqualTo(false).Or().EqualTo(false).Or().EqualTo(true))
+	assert.True(t, v.Valid())
+	assert.Equal(t, _false || false || true, v.Valid())
+	assert.Empty(t, v.Errors())
+
+	// Testing invalid Or operation then valid And operation
+	v = valgo.Is(OmitAny(val).EqualTo(false).Or().EqualTo(true).EqualTo(true))
+	assert.True(t, v.Valid())
+	assert.Equal(t, false || _true && true, v.Valid())
+	assert.Empty(t, v.Errors())
+
+	// Testing valid Or operation then invalid And operation
+	v = valgo.Is(OmitAny(val).EqualTo(false).Or().EqualTo(true).EqualTo(false))
+	assert.False(t, v.Valid())
+	assert.Equal(t, false || true && false, v.Valid())
+	assert.NotEmpty(t, v.Errors())
+
+	// Testing valid And operation then invalid Or operation
+	v = valgo.Is(OmitAny(val).EqualTo(true).EqualTo(true).Or().EqualTo(false))
+	assert.True(t, v.Valid())
+	assert.Equal(t, _true && true || false, v.Valid())
+	assert.Empty(t, v.Errors())
+
+	// Testing invalid And operation then valid Or operation
+	v = valgo.Is(OmitAny(val).EqualTo(true).EqualTo(false).Or().EqualTo(true))
+	assert.True(t, v.Valid())
+	assert.Equal(t, true && false || true, v.Valid())
+	assert.Empty(t, v.Errors())
+}
+
+func TestValidatorOmitAnyOrOperatorWithCheck(t *testing.T) {
+	var v *valgo.Validation
+
+	// Check are Non-Short-circuited operations
+
+	var _true = true
+	var _false = false
+
+	val := omit.Val[any]{}
+	val.Set(true)
+
+	// Testing Or operation with two valid conditions
+	v = valgo.Check(OmitAny(val).EqualTo(true).Or().EqualTo(true))
+	assert.True(t, v.Valid())
+	assert.Equal(t, _true || true, v.Valid())
+	assert.Empty(t, v.Errors())
+
+	// Testing Or operation with left invalid and right valid conditions
+	v = valgo.Check(OmitAny(val).EqualTo(false).Or().EqualTo(true))
+	assert.True(t, v.Valid())
+	assert.Equal(t, false || true, v.Valid())
+	assert.Empty(t, v.Errors())
+
+	// Testing Or operation with left valid and right invalid conditions
+	v = valgo.Check(OmitAny(val).EqualTo(true).Or().EqualTo(false))
+	assert.True(t, v.Valid())
+	assert.Equal(t, true || false, v.Valid())
+	assert.Empty(t, v.Errors())
+
+	// Testing Or operation with two invalid conditions
+	v = valgo.Check(OmitAny(val).EqualTo(false).Or().EqualTo(false))
+	assert.False(t, v.Valid())
+	assert.Equal(t, _false || false, v.Valid())
+	assert.NotEmpty(t, v.Errors())
+
+	// Testing And operation (default when no Or() function is used) with left valid and right invalid conditions
+	v = valgo.Check(OmitAny(val).EqualTo(true).EqualTo(false))
+	assert.False(t, v.Valid())
+	assert.Equal(t, true && false, v.Valid())
+	assert.NotEmpty(t, v.Errors())
+
+	// Testing combination of Not and Or operators with left valid and right invalid conditions
+	v = valgo.Check(OmitAny(val).Not().EqualTo(false).Or().EqualTo(false))
+	assert.True(t, v.Valid())
+	assert.Equal(t, !false || false, v.Valid())
+	assert.Empty(t, v.Errors())
+
+	// Testing combination of Not and Or operators with left invalid and right valid conditions
+	v = valgo.Check(OmitAny(val).Not().EqualTo(true).Or().EqualTo(true))
+	assert.True(t, v.Valid())
+	assert.Equal(t, !true || true, v.Valid())
+	assert.Empty(t, v.Errors())
+
+	// Testing multiple Or operations in sequence with the first condition being valid
+	v = valgo.Check(OmitAny(val).EqualTo(true).Or().EqualTo(false).Or().EqualTo(false))
+	assert.True(t, v.Valid())
+	assert.Equal(t, true || _false || false, v.Valid())
+	assert.Empty(t, v.Errors())
+
+	// Testing multiple Or operations in sequence with the last condition being valid
+	v = valgo.Check(OmitAny(val).EqualTo(false).Or().EqualTo(false).Or().EqualTo(true))
+	assert.True(t, v.Valid())
+	assert.Equal(t, _false || false || true, v.Valid())
+	assert.Empty(t, v.Errors())
+
+	// Testing invalid Or operation then valid And operation
+	v = valgo.Check(OmitAny(val).EqualTo(false).Or().EqualTo(true).EqualTo(true))
+	assert.True(t, v.Valid())
+	assert.Equal(t, false || _true && true, v.Valid())
+	assert.Empty(t, v.Errors())
+
+	// Testing valid Or operation then invalid And operation
+	v = valgo.Check(OmitAny(val).EqualTo(false).Or().EqualTo(true).EqualTo(false))
+	assert.False(t, v.Valid())
+	assert.Equal(t, false || true && false, v.Valid())
+	assert.NotEmpty(t, v.Errors())
+
+	// Testing valid And operation then invalid Or operation
+	v = valgo.Check(OmitAny(val).EqualTo(true).EqualTo(true).Or().EqualTo(false))
+	assert.True(t, v.Valid())
+	assert.Equal(t, _true && true || false, v.Valid())
+	assert.Empty(t, v.Errors())
+
+	// Testing invalid And operation then valid Or operation
+	v = valgo.Check(OmitAny(val).EqualTo(true).EqualTo(false).Or().EqualTo(true))
+	assert.True(t, v.Valid())
+	assert.Equal(t, true && false || true, v.Valid())
+	assert.Empty(t, v.Errors())
+}
