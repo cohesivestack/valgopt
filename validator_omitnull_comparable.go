@@ -1,0 +1,182 @@
+package valgopt
+
+import (
+	"github.com/aarondl/opt/omitnull"
+	"github.com/cohesivestack/valgo"
+)
+
+// The [ValidatorOmitNullComparable] provides functions for setting validation rules for
+// optional and nullable comparable value types from the Opt library (omitnull.Val[T]).
+// T can be any Go type (pointer, struct, etc.) that is comparable. These validators
+// properly handle the optional and nullable nature of omitnull.Val[T] types, only
+// validating when a value is set and not null.
+type ValidatorOmitNullComparable[T comparable] struct {
+	context *valgo.ValidatorContext
+}
+
+// Receives an optional and nullable comparable value (omitnull.Val[T]) to validate,
+// where T must be comparable.
+//
+// The value can be any Go type (pointer, struct, etc.) that is comparable, wrapped in omitnull.Val.
+// The validator will only perform validation checks when the value is set and not null.
+//
+// Optionally, the function can receive a name and title, in that order, to be
+// displayed in the error messages. A value_%N pattern is used as a name in the
+// error messages if a name and title are not supplied; for example: value_0.
+// When the name is provided but not the title, then the name is humanized to be
+// used as the title as well; for example the name phone_number will be
+// humanized as Phone Number.
+//
+// Example:
+//
+//	status := omitnull.Val[string]{}
+//	status.Set("running")
+//	v.Is(v.OmitNullComparable(status).Not().EqualTo("stopped"))
+func OmitNullComparable[T comparable](value omitnull.Val[T], nameAndTitle ...string) *ValidatorOmitNullComparable[T] {
+	return &ValidatorOmitNullComparable[T]{context: valgo.NewContext(value, nameAndTitle...)}
+}
+
+// Return the context of the validator. The context is useful to create a custom
+// validator by extending this validator.
+func (validator *ValidatorOmitNullComparable[T]) Context() *valgo.ValidatorContext {
+	return validator.context
+}
+
+// Invert the logical value associated with the next validator function.
+// For example:
+//
+//	// It will return false because `Not()` inverts the boolean value associated with `EqualTo()`
+//	val := omitnull.Val[string]{}
+//	val.Set("a")
+//	v.Is(v.OmitNullComparable(val).Not().EqualTo("a")).Valid()
+func (validator *ValidatorOmitNullComparable[T]) Not() *ValidatorOmitNullComparable[T] {
+	validator.context.Not()
+	return validator
+}
+
+// Introduces a logical OR in the chain of validation conditions, affecting the
+// evaluation order and priority of subsequent validators. A value passes the
+// validation if it meets any one condition following the Or() call, adhering to
+// a left-to-right evaluation. This mechanism allows for validating against
+// multiple criteria where satisfying any single criterion is sufficient.
+// Example:
+//
+//	// This validator will pass because the string is equals "running".
+//	status := omitnull.Val[string]{}
+//	status.Set("running")
+//	isValid := v.Is(v.OmitNullComparable(status).EqualTo("paused").Or().EqualTo("running")).Valid()
+func (validator *ValidatorOmitNullComparable[T]) Or() *ValidatorOmitNullComparable[T] {
+	validator.context.Or()
+	return validator
+}
+
+// Validate if an optional and nullable value is equal to another. This function
+// internally uses the golang `==` operator. The validation only passes if the
+// value is set and not null and equal to the provided value.
+// For example:
+//
+//	status := omitnull.Val[string]{}
+//	status.Set("running")
+//	Is(v.OmitNullComparable(status).EqualTo("running"))
+func (validator *ValidatorOmitNullComparable[T]) EqualTo(value T, template ...string) *ValidatorOmitNullComparable[T] {
+	validator.context.AddWithValue(
+		func() bool {
+			_value, isValue := validator.context.Value().(omitnull.Val[T]).Get()
+			return isValue && _value == value
+		},
+		valgo.ErrorKeyEqualTo, value, template...)
+
+	return validator
+}
+
+// Validate if an optional and nullable value passes a custom function.
+// The function receives a typed T value, enabling compile-time type safety.
+// The validation only passes if the value is set and not null and the custom function returns true.
+//
+// For example:
+//
+//	type Status string
+//	status := omitnull.Val[Status]{}
+//	status.Set(Status("running"))
+//	isValid := v.Is(
+//	  v.OmitNullComparable(status).Passing(func(s Status) bool {
+//	    return s == "running" || s == "paused"
+//	  }),
+//	).Valid()
+func (validator *ValidatorOmitNullComparable[T]) Passing(function func(v T) bool, template ...string) *ValidatorOmitNullComparable[T] {
+	validator.context.AddWithValue(
+		func() bool {
+			_value, isValue := validator.context.Value().(omitnull.Val[T]).Get()
+			return isValue && function(_value)
+		},
+		valgo.ErrorKeyPassing, validator.context.Value(), template...)
+
+	return validator
+}
+
+// Validate if an optional and nullable value is present in a slice.
+// The validation only passes if the value is set and not null and found in the provided slice.
+// For example:
+//
+//	status := omitnull.Val[string]{}
+//	status.Set("idle")
+//	validStatus := []string{"idle", "paused", "stopped"}
+//	Is(v.OmitNullComparable(status).InSlice(validStatus))
+func (validator *ValidatorOmitNullComparable[T]) InSlice(slice []T, template ...string) *ValidatorOmitNullComparable[T] {
+	validator.context.AddWithValue(
+		func() bool {
+			_value, isValue := validator.context.Value().(omitnull.Val[T]).Get()
+			if !isValue {
+				return false
+			}
+			for _, s := range slice {
+				if _value == s {
+					return true
+				}
+			}
+			return false
+		},
+		valgo.ErrorKeyInSlice, validator.context.Value(), template...)
+
+	return validator
+}
+
+// Validate if an optional and nullable value is set (not unset).
+// The validation passes if the value is set, regardless of whether it's null or has a value.
+//
+// For example:
+//
+//	status := omitnull.Val[string]{}
+//	status.Set("running")
+//	Is(v.OmitNullComparable(status).Set())
+//
+//	nullStatus := omitnull.Val[string]{}
+//	nullStatus.Null()
+//	Is(v.OmitNullComparable(nullStatus).Set())
+func (validator *ValidatorOmitNullComparable[T]) Set(template ...string) *ValidatorOmitNullComparable[T] {
+	validator.context.AddWithValue(
+		func() bool {
+			return !validator.context.Value().(omitnull.Val[T]).IsUnset()
+		},
+		"error_key_set", validator.context.Value(), template...)
+
+	return validator
+}
+
+// Validate if an optional and nullable value is null. The validation only passes
+// if the value is null.
+//
+// For example:
+//
+//	nullStatus := omitnull.Val[string]{}
+//	nullStatus.Null()
+//	Is(v.OmitNullComparable(nullStatus).Nil())
+func (validator *ValidatorOmitNullComparable[T]) Nil(template ...string) *ValidatorOmitNullComparable[T] {
+	validator.context.AddWithValue(
+		func() bool {
+			return validator.context.Value().(omitnull.Val[T]).IsNull()
+		},
+		valgo.ErrorKeyNil, validator.context.Value(), template...)
+
+	return validator
+}
