@@ -18,7 +18,7 @@ import (
 	"github.com/aarondl/opt/omit"
 	"github.com/aarondl/opt/omitnull"
 	"github.com/cohesivestack/valgo"
-	"github.com/yourusername/valgopt"
+	"github.com/cohesivestack/valgopt"
 )
 
 type User struct {
