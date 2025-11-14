@@ -1,5 +1,7 @@
 # Valgopt
 
+> **⚠️ Warning: This project is being tested so it's not ready for production use.**
+
 Valgopt provides a set of validators for the [Valgo](https://github.com/cohesivestack/valgo) validation library that work seamlessly with optional value types from the [Opt](https://github.com/aarondl/opt) library.
 
 This project extends Valgo's validation capabilities by providing validators specifically designed for Opt's optional types: `omit.Val[T]`, `null.Val[T]`, and `omitnull.Val[T]`. These validators replicate the functionality of Valgo's original validators while properly handling the optional nature of these types, allowing you to validate optional values in your Go applications with the same expressive and type-safe API that Valgo provides.
@@ -81,3 +83,9 @@ This example demonstrates:
 - Using `OmitNullInt` for integer values that are omitted when empty or null
 - How validators automatically skip validation for null/empty optional values
 - The same expressive API as Valgo's standard validators
+
+# License
+
+Copyright © 2025 Carlos Forero
+
+Valgopt is released under the [MIT License](LICENSE)
