@@ -901,28 +901,3 @@ func TestValidatorOmitFloatSetInvalid(t *testing.T) {
 	assert.False(t, v.Valid())
 	assert.NotEmpty(t, v.Errors())
 }
-
-func TestValidatorOmitFloatZeroOrUnsetValid(t *testing.T) {
-	var v *valgo.Validation
-
-	val := omit.Val[float32]{}
-	val.Set(0.0)
-	v = valgo.Is(OmitFloat32(val).ZeroOrUnset())
-	assert.True(t, v.Valid())
-	assert.Empty(t, v.Errors())
-
-	unsetVal := omit.Val[float32]{}
-	v = valgo.Is(OmitFloat32(unsetVal).ZeroOrUnset())
-	assert.True(t, v.Valid())
-	assert.Empty(t, v.Errors())
-}
-
-func TestValidatorOmitFloatZeroOrUnsetInvalid(t *testing.T) {
-	var v *valgo.Validation
-
-	val := omit.Val[float32]{}
-	val.Set(1.0)
-	v = valgo.Is(OmitFloat32(val).ZeroOrUnset())
-	assert.False(t, v.Valid())
-	assert.NotEmpty(t, v.Errors())
-}

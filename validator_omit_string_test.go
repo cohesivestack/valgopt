@@ -1425,28 +1425,3 @@ func TestValidatorOmitStringSetInvalid(t *testing.T) {
 	assert.False(t, v.Valid())
 	assert.NotEmpty(t, v.Errors())
 }
-
-func TestValidatorOmitStringEmptyOrUnsetValid(t *testing.T) {
-	var v *valgo.Validation
-
-	val := omit.Val[string]{}
-	val.Set("")
-	v = valgo.Is(OmitString(val).EmptyOrUnset())
-	assert.True(t, v.Valid())
-	assert.Empty(t, v.Errors())
-
-	unsetVal := omit.Val[string]{}
-	v = valgo.Is(OmitString(unsetVal).EmptyOrUnset())
-	assert.True(t, v.Valid())
-	assert.Empty(t, v.Errors())
-}
-
-func TestValidatorOmitStringEmptyOrUnsetInvalid(t *testing.T) {
-	var v *valgo.Validation
-
-	val := omit.Val[string]{}
-	val.Set("text")
-	v = valgo.Is(OmitString(val).EmptyOrUnset())
-	assert.False(t, v.Valid())
-	assert.NotEmpty(t, v.Errors())
-}

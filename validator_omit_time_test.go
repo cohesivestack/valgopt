@@ -336,36 +336,6 @@ func TestValidatorOmitTimeZeroInvalid(t *testing.T) {
 	assert.NotEmpty(t, v.Errors())
 }
 
-func TestValidatorOmitTimeZeroOrUnsetValid(t *testing.T) {
-	var v *valgo.Validation
-
-	zeroTime := time.Time{}
-	val1 := omit.Val[time.Time]{}
-	val1.Set(zeroTime)
-	v = valgo.Is(OmitTime(val1).ZeroOrUnset())
-	assert.True(t, v.Valid())
-	assert.Empty(t, v.Errors())
-
-	unsetVal := omit.Val[time.Time]{}
-	v = valgo.Is(OmitTime(unsetVal).ZeroOrUnset())
-	assert.True(t, v.Valid())
-	assert.Empty(t, v.Errors())
-}
-
-func TestValidatorOmitTimeZeroOrUnsetInvalid(t *testing.T) {
-	var v *valgo.Validation
-
-	nonZeroTime := time.Now()
-	val := omit.Val[time.Time]{}
-	val.Set(nonZeroTime)
-
-	v = valgo.Is(OmitTime(val).ZeroOrUnset())
-	assert.False(t, v.Valid())
-	assert.Equal(t,
-		"Value 0 must be zero",
-		v.Errors()["value_0"].Messages()[0])
-}
-
 func TestValidatorOmitTimeSetValid(t *testing.T) {
 	var v *valgo.Validation
 

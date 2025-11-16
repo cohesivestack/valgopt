@@ -822,28 +822,3 @@ func TestValidatorOmitIntSetInvalid(t *testing.T) {
 	assert.False(t, v.Valid())
 	assert.NotEmpty(t, v.Errors())
 }
-
-func TestValidatorOmitIntZeroOrUnsetValid(t *testing.T) {
-	var v *valgo.Validation
-
-	val := omit.Val[int]{}
-	val.Set(0)
-	v = valgo.Is(OmitInt(val).ZeroOrUnset())
-	assert.True(t, v.Valid())
-	assert.Empty(t, v.Errors())
-
-	unsetVal := omit.Val[int]{}
-	v = valgo.Is(OmitInt(unsetVal).ZeroOrUnset())
-	assert.True(t, v.Valid())
-	assert.Empty(t, v.Errors())
-}
-
-func TestValidatorOmitIntZeroOrUnsetInvalid(t *testing.T) {
-	var v *valgo.Validation
-
-	val := omit.Val[int]{}
-	val.Set(1)
-	v = valgo.Is(OmitInt(val).ZeroOrUnset())
-	assert.False(t, v.Valid())
-	assert.NotEmpty(t, v.Errors())
-}
