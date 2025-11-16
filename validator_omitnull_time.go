@@ -208,58 +208,6 @@ func (validator *ValidatorOmitNullTime) Zero(template ...string) *ValidatorOmitN
 	return validator
 }
 
-// Validate if an optional and nullable time value is zero or unset. The validation only passes
-// if the value is unset or (set and not null and equal to zero).
-//
-// For example:
-//
-//	zeroTime := omitnull.Val[time.Time]{}
-//	Is(v.OmitNullTime(zeroTime).ZeroOrUnset())
-//
-//	zeroTime := omitnull.Val[time.Time]{}
-//	zeroTime.Set(time.Time{})
-//	Is(v.OmitNullTime(zeroTime).ZeroOrUnset())
-func (validator *ValidatorOmitNullTime) ZeroOrUnset(template ...string) *ValidatorOmitNullTime {
-	validator.context.AddWithValue(
-		func() bool {
-			val := validator.context.Value().(omitnull.Val[time.Time])
-			if val.IsNull() {
-				return false
-			}
-			_value, isValue := val.Get()
-			return !isValue || isTimeZero(_value)
-		},
-		valgo.ErrorKeyZero, validator.context.Value(), template...)
-
-	return validator
-}
-
-// Validate if an optional and nullable time value is zero or null or unset. The validation only passes
-// if the value is null or unset or (set and not null and equal to zero).
-//
-// For example:
-//
-//	zeroTime := omitnull.Val[time.Time]{}
-//	zeroTime.Set(time.Time{})
-//	Is(v.OmitNullTime(zeroTime).ZeroOrNilOrUnset())
-//
-//	nullTime := omitnull.Val[time.Time]{}
-//	nullTime.Null()
-//	Is(v.OmitNullTime(nullTime).ZeroOrNilOrUnset())
-//
-//	unsetTime := omitnull.Val[time.Time]{}
-//	Is(v.OmitNullTime(unsetTime).ZeroOrNilOrUnset())
-func (validator *ValidatorOmitNullTime) ZeroOrNilOrUnset(template ...string) *ValidatorOmitNullTime {
-	validator.context.AddWithValue(
-		func() bool {
-			_value, isValue := validator.context.Value().(omitnull.Val[time.Time]).Get()
-			return !isValue || isTimeZero(_value)
-		},
-		valgo.ErrorKeyZero, validator.context.Value(), template...)
-
-	return validator
-}
-
 // Validate if an optional and nullable time value is zero or null. The validation only passes
 // if the value is null or (set and not null and equal to zero).
 //

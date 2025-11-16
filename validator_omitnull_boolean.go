@@ -118,62 +118,6 @@ func (validator *ValidatorOmitNullBoolean[T]) False(template ...string) *Validat
 	return validator
 }
 
-// Validate if an optional and nullable boolean value is false or unset. The validation only passes
-// if the value is unset or (set and not null and equal to false).
-//
-// For example:
-//
-//	activated := omitnull.Val[bool]{}
-//	Is(v.OmitNullBoolean(activated).FalseOrUnset())
-//
-//	activated := omitnull.Val[bool]{}
-//	activated.Set(false)
-//	Is(v.OmitNullBoolean(activated).FalseOrUnset())
-func (validator *ValidatorOmitNullBoolean[T]) FalseOrUnset(template ...string) *ValidatorOmitNullBoolean[T] {
-	validator.context.AddWithValue(
-		func() bool {
-			val := validator.context.Value().(omitnull.Val[T])
-			if val.IsNull() {
-				return false
-			}
-			_value, isValue := val.Get()
-			return !isValue || isBoolFalse(_value)
-		},
-		valgo.ErrorKeyFalse, validator.context.Value(), template...)
-
-	return validator
-}
-
-// Validate if an optional and nullable boolean value is false or null or unset. The validation only passes
-// if the value is null or unset or (set and not null and equal to false).
-//
-// For example:
-//
-//	activated := omitnull.Val[bool]{}
-//	activated.Set(false)
-//	Is(v.OmitNullBoolean(activated).FalseOrNilOrUnset())
-//
-//	nullActivated := omitnull.Val[bool]{}
-//	nullActivated.SetNull()
-//	Is(v.OmitNullBoolean(nullActivated).FalseOrNilOrUnset())
-//
-//	unsetActivated := omitnull.Val[bool]{}
-//	Is(v.OmitNullBoolean(unsetActivated).FalseOrNilOrUnset())
-func (validator *ValidatorOmitNullBoolean[T]) FalseOrNilOrUnset(template ...string) *ValidatorOmitNullBoolean[T] {
-	validator.context.AddWithValue(
-		func() bool {
-			val := validator.context.Value().(omitnull.Val[T])
-			if val.IsNull() {
-				return true
-			}
-			_value, isValue := val.Get()
-			return !isValue || isBoolFalse(_value)
-		},
-		valgo.ErrorKeyFalse, validator.context.Value(), template...)
-
-	return validator
-}
-
 // Validate if an optional and nullable boolean value is false or null. The validation only passes
 // if the value is null or (set and not null and equal to false).
 //

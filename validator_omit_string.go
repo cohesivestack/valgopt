@@ -509,28 +509,6 @@ func (validator *ValidatorOmitString[T]) Between(min T, max T, template ...strin
 	return validator
 }
 
-// Validate if an optional string value is empty or unset. The validation only
-// passes if the value is unset or equal to an empty string.
-//
-// For example:
-//
-//	status := omit.Val[string]{}
-//	Is(v.OmitString(status).EmptyOrUnset())
-//
-//	status2 := omit.Val[string]{}
-//	status2.Set("")
-//	Is(v.OmitString(status2).EmptyOrUnset())
-func (validator *ValidatorOmitString[T]) EmptyOrUnset(template ...string) *ValidatorOmitString[T] {
-	validator.context.AddWithValue(
-		func() bool {
-			_value, isSet := validator.context.Value().(omit.Val[T]).Get()
-			return !isSet || len(_value) == 0
-		},
-		"error_key_empty_or_unset", validator.context.Value(), template...)
-
-	return validator
-}
-
 // Validate if an optional string value is set. The validation only passes
 // if the value is set.
 // For example:

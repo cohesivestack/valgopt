@@ -202,59 +202,6 @@ func (validator *ValidatorOmitNullNumber[T]) Zero(template ...string) *Validator
 	return validator
 }
 
-// Validate if an optional and nullable numeric value is zero or unset. The validation only passes
-// if the value is unset or equal to zero (but not null).
-//
-// For example:
-//
-//	quantity := omitnull.Val[int]{}
-//	Is(v.OmitNullNumber(quantity).ZeroOrUnset())
-//
-//	quantity := omitnull.Val[int]{}
-//	quantity.Unset()
-//	Is(v.OmitNullNumber(quantity).ZeroOrUnset())
-func (validator *ValidatorOmitNullNumber[T]) ZeroOrUnset(template ...string) *ValidatorOmitNullNumber[T] {
-	validator.context.AddWithValue(
-		func() bool {
-			val := validator.context.Value().(omitnull.Val[T])
-			if val.IsNull() {
-				return false
-			}
-			_value, isValue := val.Get()
-			return !isValue || _value == 0
-		},
-		"error_key_zero_or_unset", validator.context.Value(), template...)
-
-	return validator
-}
-
-// Validate if an optional and nullable numeric value is zero or null or unset. The validation only passes
-// if the value is null, unset, or (set and not null and equal to zero).
-//
-// For example:
-//
-//	quantity := omitnull.Val[int]{}
-//	quantity.Set(0)
-//	Is(v.OmitNullNumber(quantity).ZeroOrNilOrUnset())
-//
-//	nullQuantity := omitnull.Val[int]{}
-//	nullQuantity.Null()
-//	Is(v.OmitNullNumber(nullQuantity).ZeroOrNilOrUnset())
-//
-//	unsetQuantity := omitnull.Val[int]{}
-//	unsetQuantity.Unset()
-//	Is(v.OmitNullNumber(unsetQuantity).ZeroOrNilOrUnset())
-func (validator *ValidatorOmitNullNumber[T]) ZeroOrNilOrUnset(template ...string) *ValidatorOmitNullNumber[T] {
-	validator.context.AddWithValue(
-		func() bool {
-			_value, isValue := validator.context.Value().(omitnull.Val[T]).Get()
-			return !isValue || _value == 0
-		},
-		"error_key_zero_or_unset", validator.context.Value(), template...)
-
-	return validator
-}
-
 // Validate if an optional and nullable numeric value is set (not unset). The validation only passes
 // if the value is set (either has a value or is null, but not unset).
 // For example:

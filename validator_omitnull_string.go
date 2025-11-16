@@ -467,63 +467,6 @@ func (validator *ValidatorOmitNullString[T]) Between(min T, max T, template ...s
 	return validator
 }
 
-// Validate if an optional and nullable string value is empty or unset. The validation only passes
-// if the value is unset or equal to an empty string.
-//
-// For example:
-//
-//	status := omitnull.Val[string]{}
-//	Is(v.OmitNullString(status).EmptyOrUnset())
-//
-//	status := omitnull.Val[string]{}
-//	status.Unset()
-//	Is(v.OmitNullString(status).EmptyOrUnset())
-//
-//	status2 := omitnull.Val[string]{}
-//	status2.Set("")
-//	Is(v.OmitNullString(status2).EmptyOrUnset())
-func (validator *ValidatorOmitNullString[T]) EmptyOrUnset(template ...string) *ValidatorOmitNullString[T] {
-	validator.context.AddWithValue(
-		func() bool {
-			val := validator.context.Value().(omitnull.Val[T])
-			if val.IsNull() {
-				return false
-			}
-			_value, isValue := val.Get()
-			return !isValue || len(_value) == 0
-		},
-		"error_key_empty_or_unset", validator.context.Value(), template...)
-
-	return validator
-}
-
-// Validate if an optional and nullable string value is empty or null or unset. The validation only passes
-// if the value is null or (set and not null and equal to an empty string).
-//
-// For example:
-//
-//	status := omitnull.Val[string]{}
-//	status.Set("")
-//	Is(v.OmitNullString(status).EmptyOrNilOrUnset())
-//
-//	nullStatus := omitnull.Val[string]{}
-//	nullStatus.Null()
-//	Is(v.OmitNullString(nullStatus).EmptyOrNilOrUnset())
-//
-//	unsetStatus := omitnull.Val[string]{}
-//	unsetStatus.Unset()
-//	Is(v.OmitNullString(unsetStatus).EmptyOrNilOrUnset())
-func (validator *ValidatorOmitNullString[T]) EmptyOrNilOrUnset(template ...string) *ValidatorOmitNullString[T] {
-	validator.context.AddWithValue(
-		func() bool {
-			_value, isValue := validator.context.Value().(omitnull.Val[T]).Get()
-			return !isValue || len(_value) == 0
-		},
-		"error_key_empty_or_unset", validator.context.Value(), template...)
-
-	return validator
-}
-
 // Validate if an optional and nullable string value is set (not unset). The validation only passes
 // if the value is set (either has a value or is null, but not unset).
 // For example:

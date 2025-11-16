@@ -245,29 +245,6 @@ func (validator *ValidatorOmitTime) Zero(template ...string) *ValidatorOmitTime 
 	return validator
 }
 
-// Validate if an optional time value is zero or unset. The validation only passes
-// if the value is unset or equal to zero.
-//
-// For example:
-//
-//	zeroTime := omit.Val[time.Time]{}
-//	Is(v.OmitTime(zeroTime).ZeroOrUnset())
-//
-//	zeroTime := omit.Val[time.Time]{}
-//	zeroTime.Set(time.Time{})
-//	Is(v.OmitTime(zeroTime).ZeroOrUnset())
-func (validator *ValidatorOmitTime) ZeroOrUnset(template ...string) *ValidatorOmitTime {
-	validator.context.AddWithValue(
-		func() bool {
-			val := validator.context.Value().(omit.Val[time.Time])
-			_value, isSet := val.Get()
-			return !isSet || isTimeZero(_value)
-		},
-		valgo.ErrorKeyZero, validator.context.Value(), template...)
-
-	return validator
-}
-
 // Validate if an optional time value passes a custom function. The validation
 // only passes if the value is set and the custom function returns true.
 //
