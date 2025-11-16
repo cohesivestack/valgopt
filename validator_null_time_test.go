@@ -267,8 +267,9 @@ func TestValidatorNullTimePassingValid(t *testing.T) {
 	now := time.Now()
 	val := null.Val[time.Time]{}
 	val.Set(now)
-	v = valgo.Is(NullTime(val).Passing(func(val time.Time) bool {
-		return val.Equal(now)
+	v = valgo.Is(NullTime(val).Passing(func(v null.Val[time.Time]) bool {
+		val, ok := v.Get()
+		return ok && val.Equal(now)
 	}))
 	assert.True(t, v.Valid())
 	assert.Empty(t, v.Errors())
@@ -280,8 +281,9 @@ func TestValidatorNullTimePassingInvalid(t *testing.T) {
 	now := time.Now()
 	val := null.Val[time.Time]{}
 	val.Set(now)
-	v = valgo.Is(NullTime(val).Passing(func(val time.Time) bool {
-		return val.Equal(now.Add(1 * time.Hour))
+	v = valgo.Is(NullTime(val).Passing(func(v null.Val[time.Time]) bool {
+		val, ok := v.Get()
+		return ok && val.Equal(now.Add(1*time.Hour))
 	}))
 	assert.False(t, v.Valid())
 	assert.Equal(t,
@@ -289,8 +291,9 @@ func TestValidatorNullTimePassingInvalid(t *testing.T) {
 		v.Errors()["value_0"].Messages()[0])
 
 	nullVal := null.Val[time.Time]{}
-	v = valgo.Is(NullTime(nullVal).Passing(func(val time.Time) bool {
-		return val.Equal(now)
+	v = valgo.Is(NullTime(nullVal).Passing(func(v null.Val[time.Time]) bool {
+		val, ok := v.Get()
+		return ok && val.Equal(now)
 	}))
 	assert.False(t, v.Valid())
 	assert.NotEmpty(t, v.Errors())

@@ -500,8 +500,9 @@ func TestValidatorNullFloatPassingValid(t *testing.T) {
 
 	val := null.Val[float32]{}
 	val.Set(2.0)
-	v = valgo.Is(NullFloat32(val).Passing(func(val float32) bool {
-		return val == 2.0
+	v = valgo.Is(NullFloat32(val).Passing(func(v null.Val[float32]) bool {
+		val, ok := v.Get()
+		return ok && val == 2.0
 	}))
 	assert.True(t, v.Valid())
 	assert.Empty(t, v.Errors())
@@ -510,8 +511,9 @@ func TestValidatorNullFloatPassingValid(t *testing.T) {
 	type MyFloat float32
 	myVal := null.Val[MyFloat]{}
 	myVal.Set(MyFloat(2.0))
-	v = valgo.Is(NullFloat32(myVal).Passing(func(val MyFloat) bool {
-		return val == 2.0
+	v = valgo.Is(NullFloat32(myVal).Passing(func(v null.Val[MyFloat]) bool {
+		val, ok := v.Get()
+		return ok && val == 2.0
 	}))
 	assert.True(t, v.Valid())
 	assert.Empty(t, v.Errors())
@@ -522,8 +524,9 @@ func TestValidatorNullFloatPassingInvalid(t *testing.T) {
 
 	val := null.Val[float32]{}
 	val.Set(1.0)
-	v = valgo.Is(NullFloat32(val).Passing(func(val float32) bool {
-		return val == 2.0
+	v = valgo.Is(NullFloat32(val).Passing(func(v null.Val[float32]) bool {
+		val, ok := v.Get()
+		return ok && val == 2.0
 	}))
 	assert.False(t, v.Valid())
 	assert.Equal(t,
@@ -534,8 +537,9 @@ func TestValidatorNullFloatPassingInvalid(t *testing.T) {
 	type MyFloat float32
 	myVal := null.Val[MyFloat]{}
 	myVal.Set(MyFloat(1.0))
-	v = valgo.Is(NullFloat32(myVal).Passing(func(val MyFloat) bool {
-		return val == 2.0
+	v = valgo.Is(NullFloat32(myVal).Passing(func(v null.Val[MyFloat]) bool {
+		val, ok := v.Get()
+		return ok && val == 2.0
 	}))
 	assert.False(t, v.Valid())
 	assert.Equal(t,
@@ -544,8 +548,9 @@ func TestValidatorNullFloatPassingInvalid(t *testing.T) {
 
 	// Test null value
 	nullVal := null.Val[float32]{}
-	v = valgo.Is(NullFloat32(nullVal).Passing(func(val float32) bool {
-		return val == 1.0
+	v = valgo.Is(NullFloat32(nullVal).Passing(func(v null.Val[float32]) bool {
+		val, ok := v.Get()
+		return ok && val == 1.0
 	}))
 	assert.False(t, v.Valid())
 	assert.NotEmpty(t, v.Errors())

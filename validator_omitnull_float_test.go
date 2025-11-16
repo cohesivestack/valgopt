@@ -550,8 +550,9 @@ func TestValidatorOmitNullFloatPassingValid(t *testing.T) {
 
 	val := omitnull.Val[float32]{}
 	val.Set(2.0)
-	v = valgo.Is(OmitNullFloat32(val).Passing(func(val float32) bool {
-		return val == 2.0
+	v = valgo.Is(OmitNullFloat32(val).Passing(func(v omitnull.Val[float32]) bool {
+		val, ok := v.Get()
+		return ok && val == 2.0
 	}))
 	assert.True(t, v.Valid())
 	assert.Empty(t, v.Errors())
@@ -560,8 +561,9 @@ func TestValidatorOmitNullFloatPassingValid(t *testing.T) {
 	type MyFloat float32
 	myVal := omitnull.Val[MyFloat]{}
 	myVal.Set(MyFloat(2.0))
-	v = valgo.Is(OmitNullFloat32(myVal).Passing(func(val MyFloat) bool {
-		return val == 2.0
+	v = valgo.Is(OmitNullFloat32(myVal).Passing(func(v omitnull.Val[MyFloat]) bool {
+		val, ok := v.Get()
+		return ok && val == 2.0
 	}))
 	assert.True(t, v.Valid())
 	assert.Empty(t, v.Errors())
@@ -572,8 +574,9 @@ func TestValidatorOmitNullFloatPassingInvalid(t *testing.T) {
 
 	val := omitnull.Val[float32]{}
 	val.Set(1.0)
-	v = valgo.Is(OmitNullFloat32(val).Passing(func(val float32) bool {
-		return val == 2.0
+	v = valgo.Is(OmitNullFloat32(val).Passing(func(v omitnull.Val[float32]) bool {
+		val, ok := v.Get()
+		return ok && val == 2.0
 	}))
 	assert.False(t, v.Valid())
 	assert.Equal(t,
@@ -584,8 +587,9 @@ func TestValidatorOmitNullFloatPassingInvalid(t *testing.T) {
 	type MyFloat float32
 	myVal := omitnull.Val[MyFloat]{}
 	myVal.Set(MyFloat(1.0))
-	v = valgo.Is(OmitNullFloat32(myVal).Passing(func(val MyFloat) bool {
-		return val == 2.0
+	v = valgo.Is(OmitNullFloat32(myVal).Passing(func(v omitnull.Val[MyFloat]) bool {
+		val, ok := v.Get()
+		return ok && val == 2.0
 	}))
 	assert.False(t, v.Valid())
 	assert.Equal(t,
@@ -595,16 +599,18 @@ func TestValidatorOmitNullFloatPassingInvalid(t *testing.T) {
 	// Test null value
 	nullVal := omitnull.Val[float32]{}
 	nullVal.Null()
-	v = valgo.Is(OmitNullFloat32(nullVal).Passing(func(val float32) bool {
-		return val == 1.0
+	v = valgo.Is(OmitNullFloat32(nullVal).Passing(func(v omitnull.Val[float32]) bool {
+		val, ok := v.Get()
+		return ok && val == 1.0
 	}))
 	assert.False(t, v.Valid())
 	assert.NotEmpty(t, v.Errors())
 
 	// Test unset value
 	unsetVal := omitnull.Val[float32]{}
-	v = valgo.Is(OmitNullFloat32(unsetVal).Passing(func(val float32) bool {
-		return val == 1.0
+	v = valgo.Is(OmitNullFloat32(unsetVal).Passing(func(v omitnull.Val[float32]) bool {
+		val, ok := v.Get()
+		return ok && val == 1.0
 	}))
 	assert.False(t, v.Valid())
 	assert.NotEmpty(t, v.Errors())

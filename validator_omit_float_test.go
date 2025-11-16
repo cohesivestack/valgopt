@@ -472,8 +472,9 @@ func TestValidatorOmitFloatPassingValid(t *testing.T) {
 
 	val := omit.Val[float32]{}
 	val.Set(1.0)
-	v = valgo.Is(OmitFloat32(val).Passing(func(val float32) bool {
-		return val == 1.0
+	v = valgo.Is(OmitFloat32(val).Passing(func(v omit.Val[float32]) bool {
+		val, ok := v.Get()
+		return ok && val == 1.0
 	}))
 	assert.True(t, v.Valid())
 	assert.Empty(t, v.Errors())
@@ -482,8 +483,9 @@ func TestValidatorOmitFloatPassingValid(t *testing.T) {
 	type MyFloat float32
 	myVal := omit.Val[MyFloat]{}
 	myVal.Set(MyFloat(1.0))
-	v = valgo.Is(OmitFloat32(myVal).Passing(func(val MyFloat) bool {
-		return val == 1.0
+	v = valgo.Is(OmitFloat32(myVal).Passing(func(v omit.Val[MyFloat]) bool {
+		val, ok := v.Get()
+		return ok && val == 1.0
 	}))
 	assert.True(t, v.Valid())
 	assert.Empty(t, v.Errors())
@@ -494,8 +496,9 @@ func TestValidatorOmitFloatPassingInvalid(t *testing.T) {
 
 	val := omit.Val[float32]{}
 	val.Set(1.0)
-	v = valgo.Is(OmitFloat32(val).Passing(func(val float32) bool {
-		return val == 2.0
+	v = valgo.Is(OmitFloat32(val).Passing(func(v omit.Val[float32]) bool {
+		val, ok := v.Get()
+		return ok && val == 2.0
 	}))
 	assert.False(t, v.Valid())
 	assert.Equal(t,
@@ -506,8 +509,9 @@ func TestValidatorOmitFloatPassingInvalid(t *testing.T) {
 	type MyFloat float32
 	myVal := omit.Val[MyFloat]{}
 	myVal.Set(MyFloat(1.0))
-	v = valgo.Is(OmitFloat32(myVal).Passing(func(val MyFloat) bool {
-		return val == 2.0
+	v = valgo.Is(OmitFloat32(myVal).Passing(func(v omit.Val[MyFloat]) bool {
+		val, ok := v.Get()
+		return ok && val == 2.0
 	}))
 	assert.False(t, v.Valid())
 	assert.Equal(t,
@@ -516,8 +520,9 @@ func TestValidatorOmitFloatPassingInvalid(t *testing.T) {
 
 	// Test unset value
 	unsetVal := omit.Val[float32]{}
-	v = valgo.Is(OmitFloat32(unsetVal).Passing(func(val float32) bool {
-		return val == 1.0
+	v = valgo.Is(OmitFloat32(unsetVal).Passing(func(v omit.Val[float32]) bool {
+		val, ok := v.Get()
+		return ok && val == 1.0
 	}))
 	assert.False(t, v.Valid())
 	assert.NotEmpty(t, v.Errors())

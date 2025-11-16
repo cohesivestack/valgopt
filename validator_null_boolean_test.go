@@ -170,8 +170,9 @@ func TestValidatorNullBooleanPassingValid(t *testing.T) {
 
 	val := null.Val[bool]{}
 	val.Set(true)
-	v = valgo.Is(NullBoolean(val).Passing(func(val bool) bool {
-		return val == true
+	v = valgo.Is(NullBoolean(val).Passing(func(v null.Val[bool]) bool {
+		val, ok := v.Get()
+		return ok && val == true
 	}))
 	assert.True(t, v.Valid())
 	assert.Empty(t, v.Errors())
@@ -180,8 +181,9 @@ func TestValidatorNullBooleanPassingValid(t *testing.T) {
 	type MyBool bool
 	myVal := null.Val[MyBool]{}
 	myVal.Set(MyBool(true))
-	v = valgo.Is(NullBoolean(myVal).Passing(func(val MyBool) bool {
-		return val == true
+	v = valgo.Is(NullBoolean(myVal).Passing(func(v null.Val[MyBool]) bool {
+		val, ok := v.Get()
+		return ok && val == true
 	}))
 	assert.True(t, v.Valid())
 	assert.Empty(t, v.Errors())
@@ -192,8 +194,9 @@ func TestValidatorNullBooleanPassingInvalid(t *testing.T) {
 
 	val := null.Val[bool]{}
 	val.Set(false)
-	v = valgo.Is(NullBoolean(val).Passing(func(val bool) bool {
-		return val == true
+	v = valgo.Is(NullBoolean(val).Passing(func(v null.Val[bool]) bool {
+		val, ok := v.Get()
+		return ok && val == true
 	}))
 	assert.False(t, v.Valid())
 	assert.Equal(t,
@@ -204,8 +207,9 @@ func TestValidatorNullBooleanPassingInvalid(t *testing.T) {
 	type MyBool bool
 	myVal := null.Val[MyBool]{}
 	myVal.Set(MyBool(false))
-	v = valgo.Is(NullBoolean(myVal).Passing(func(val MyBool) bool {
-		return val == true
+	v = valgo.Is(NullBoolean(myVal).Passing(func(v null.Val[MyBool]) bool {
+		val, ok := v.Get()
+		return ok && val == true
 	}))
 	assert.False(t, v.Valid())
 	assert.Equal(t,
@@ -214,8 +218,9 @@ func TestValidatorNullBooleanPassingInvalid(t *testing.T) {
 
 	// Test null value
 	nullVal := null.Val[bool]{}
-	v = valgo.Is(NullBoolean(nullVal).Passing(func(val bool) bool {
-		return val == true
+	v = valgo.Is(NullBoolean(nullVal).Passing(func(v null.Val[bool]) bool {
+		val, ok := v.Get()
+		return ok && val == true
 	}))
 	assert.False(t, v.Valid())
 	assert.NotEmpty(t, v.Errors())

@@ -161,8 +161,9 @@ func TestValidatorOmitNullComparablePassingValid(t *testing.T) {
 
 	valTen := omitnull.Val[int]{}
 	valTen.Set(10)
-	v = valgo.Is(OmitNullComparable(valTen).Passing(func(val int) bool {
-		return val == 10
+	v = valgo.Is(OmitNullComparable(valTen).Passing(func(v omitnull.Val[int]) bool {
+		val, ok := v.Get()
+		return ok && val == 10
 	}))
 	assert.True(t, v.Valid())
 	assert.Empty(t, v.Errors())
@@ -173,8 +174,9 @@ func TestValidatorOmitNullComparablePassingInvalid(t *testing.T) {
 
 	valTen := omitnull.Val[int]{}
 	valTen.Set(10)
-	v = valgo.Is(OmitNullComparable(valTen).Passing(func(val int) bool {
-		return val == 9
+	v = valgo.Is(OmitNullComparable(valTen).Passing(func(v omitnull.Val[int]) bool {
+		val, ok := v.Get()
+		return ok && val == 9
 	}))
 	assert.False(t, v.Valid())
 	assert.Equal(t,
@@ -184,16 +186,18 @@ func TestValidatorOmitNullComparablePassingInvalid(t *testing.T) {
 	// Test null value
 	nullVal := omitnull.Val[int]{}
 	nullVal.Null()
-	v = valgo.Is(OmitNullComparable(nullVal).Passing(func(val int) bool {
-		return val == 10
+	v = valgo.Is(OmitNullComparable(nullVal).Passing(func(v omitnull.Val[int]) bool {
+		val, ok := v.Get()
+		return ok && val == 10
 	}))
 	assert.False(t, v.Valid())
 	assert.NotEmpty(t, v.Errors())
 
 	// Test unset value
 	unsetVal := omitnull.Val[int]{}
-	v = valgo.Is(OmitNullComparable(unsetVal).Passing(func(val int) bool {
-		return val == 10
+	v = valgo.Is(OmitNullComparable(unsetVal).Passing(func(v omitnull.Val[int]) bool {
+		val, ok := v.Get()
+		return ok && val == 10
 	}))
 	assert.False(t, v.Valid())
 	assert.NotEmpty(t, v.Errors())
@@ -208,8 +212,9 @@ func TestValidatorOmitNullComparablePassingWithCustomType(t *testing.T) {
 	val1.Set(status)
 
 	// Test valid status
-	v = valgo.Is(OmitNullComparable(val1).Passing(func(s Status) bool {
-		return s == "running" || s == "paused"
+	v = valgo.Is(OmitNullComparable(val1).Passing(func(v omitnull.Val[Status]) bool {
+		s, ok := v.Get()
+		return ok && (s == "running" || s == "paused")
 	}))
 	assert.True(t, v.Valid())
 	assert.Empty(t, v.Errors())
@@ -218,8 +223,9 @@ func TestValidatorOmitNullComparablePassingWithCustomType(t *testing.T) {
 	status = Status("stopped")
 	val2 := omitnull.Val[Status]{}
 	val2.Set(status)
-	v = valgo.Is(OmitNullComparable(val2).Passing(func(s Status) bool {
-		return s == "running" || s == "paused"
+	v = valgo.Is(OmitNullComparable(val2).Passing(func(v omitnull.Val[Status]) bool {
+		s, ok := v.Get()
+		return ok && (s == "running" || s == "paused")
 	}))
 	assert.False(t, v.Valid())
 	assert.Equal(t,
@@ -241,8 +247,9 @@ func TestValidatorOmitNullComparablePassingWithStruct(t *testing.T) {
 	val1.Set(user)
 
 	// Test valid user
-	v = valgo.Is(OmitNullComparable(val1).Passing(func(u User) bool {
-		return u.Age >= 18 && u.Email != ""
+	v = valgo.Is(OmitNullComparable(val1).Passing(func(v omitnull.Val[User]) bool {
+		u, ok := v.Get()
+		return ok && u.Age >= 18 && u.Email != ""
 	}))
 	assert.True(t, v.Valid())
 	assert.Empty(t, v.Errors())
@@ -251,8 +258,9 @@ func TestValidatorOmitNullComparablePassingWithStruct(t *testing.T) {
 	user = User{Name: "John", Age: 17, Email: ""}
 	val2 := omitnull.Val[User]{}
 	val2.Set(user)
-	v = valgo.Is(OmitNullComparable(val2).Passing(func(u User) bool {
-		return u.Age >= 18 && u.Email != ""
+	v = valgo.Is(OmitNullComparable(val2).Passing(func(v omitnull.Val[User]) bool {
+		u, ok := v.Get()
+		return ok && u.Age >= 18 && u.Email != ""
 	}))
 	assert.False(t, v.Valid())
 	assert.Equal(t,
@@ -478,8 +486,9 @@ func TestValidatorOmitNullComparableWithString(t *testing.T) {
 	text := "hello world"
 	val1 := omitnull.Val[string]{}
 	val1.Set(text)
-	v = valgo.Is(OmitNullComparable(val1).Passing(func(s string) bool {
-		return len(s) > 0 && s[0] == 'h'
+	v = valgo.Is(OmitNullComparable(val1).Passing(func(v omitnull.Val[string]) bool {
+		s, ok := v.Get()
+		return ok && len(s) > 0 && s[0] == 'h'
 	}))
 	assert.True(t, v.Valid())
 	assert.Empty(t, v.Errors())
@@ -488,8 +497,9 @@ func TestValidatorOmitNullComparableWithString(t *testing.T) {
 	emptyText := ""
 	val2 := omitnull.Val[string]{}
 	val2.Set(emptyText)
-	v = valgo.Is(OmitNullComparable(val2).Passing(func(s string) bool {
-		return len(s) == 0
+	v = valgo.Is(OmitNullComparable(val2).Passing(func(v omitnull.Val[string]) bool {
+		s, ok := v.Get()
+		return ok && len(s) == 0
 	}))
 	assert.True(t, v.Valid())
 	assert.Empty(t, v.Errors())
@@ -593,8 +603,9 @@ func TestValidatorOmitNullComparableWithCustomStruct(t *testing.T) {
 		v.Errors()["value_0"].Messages()[0])
 
 	// Test Passing with struct
-	v = valgo.Is(OmitNullComparable(val1).Passing(func(p Person) bool {
-		return p.Age >= 18 && len(p.Name) > 0
+	v = valgo.Is(OmitNullComparable(val1).Passing(func(v omitnull.Val[Person]) bool {
+		p, ok := v.Get()
+		return ok && p.Age >= 18 && len(p.Name) > 0
 	}))
 	assert.True(t, v.Valid())
 	assert.Empty(t, v.Errors())
@@ -621,8 +632,9 @@ func TestValidatorOmitNullComparableWithArray(t *testing.T) {
 		v.Errors()["value_0"].Messages()[0])
 
 	// Test Passing with array
-	v = valgo.Is(OmitNullComparable(val1).Passing(func(a [3]int) bool {
-		return a[0] == 1 && a[1] == 2
+	v = valgo.Is(OmitNullComparable(val1).Passing(func(v omitnull.Val[[3]int]) bool {
+		a, ok := v.Get()
+		return ok && a[0] == 1 && a[1] == 2
 	}))
 	assert.True(t, v.Valid())
 	assert.Empty(t, v.Errors())
@@ -649,8 +661,9 @@ func TestValidatorOmitNullComparableWithComplexType(t *testing.T) {
 		v.Errors()["value_0"].Messages()[0])
 
 	// Test Passing with complex
-	v = valgo.Is(OmitNullComparable(val1).Passing(func(c complex128) bool {
-		return real(c) == 1 && imag(c) == 2
+	v = valgo.Is(OmitNullComparable(val1).Passing(func(v omitnull.Val[complex128]) bool {
+		c, ok := v.Get()
+		return ok && real(c) == 1 && imag(c) == 2
 	}))
 	assert.True(t, v.Valid())
 	assert.Empty(t, v.Errors())
@@ -679,8 +692,9 @@ func TestValidatorOmitNullComparableWithChannel(t *testing.T) {
 	assert.Empty(t, v.Errors())
 
 	// Test Passing with channel
-	v = valgo.Is(OmitNullComparable(val1).Passing(func(ch chan int) bool {
-		return ch != nil
+	v = valgo.Is(OmitNullComparable(val1).Passing(func(v omitnull.Val[chan int]) bool {
+		ch, ok := v.Get()
+		return ok && ch != nil
 	}))
 	assert.True(t, v.Valid())
 	assert.Empty(t, v.Errors())

@@ -474,8 +474,9 @@ func TestValidatorOmitNumberPassingValid(t *testing.T) {
 
 	val := omit.Val[int]{}
 	val.Set(1)
-	v = valgo.Is(OmitNumber(val).Passing(func(val int) bool {
-		return val == 1
+	v = valgo.Is(OmitNumber(val).Passing(func(v omit.Val[int]) bool {
+		val, ok := v.Get()
+		return ok && val == 1
 	}))
 	assert.True(t, v.Valid())
 	assert.Empty(t, v.Errors())
@@ -484,8 +485,9 @@ func TestValidatorOmitNumberPassingValid(t *testing.T) {
 	type MyNumber int
 	myVal := omit.Val[MyNumber]{}
 	myVal.Set(MyNumber(1))
-	v = valgo.Is(OmitNumber(myVal).Passing(func(val MyNumber) bool {
-		return val == 1
+	v = valgo.Is(OmitNumber(myVal).Passing(func(v omit.Val[MyNumber]) bool {
+		val, ok := v.Get()
+		return ok && val == 1
 	}))
 	assert.True(t, v.Valid())
 	assert.Empty(t, v.Errors())
@@ -496,8 +498,9 @@ func TestValidatorOmitNumberPassingInvalid(t *testing.T) {
 
 	val := omit.Val[int]{}
 	val.Set(1)
-	v = valgo.Is(OmitNumber(val).Passing(func(val int) bool {
-		return val == 2
+	v = valgo.Is(OmitNumber(val).Passing(func(v omit.Val[int]) bool {
+		val, ok := v.Get()
+		return ok && val == 2
 	}))
 	assert.False(t, v.Valid())
 	assert.Equal(t,
@@ -508,8 +511,9 @@ func TestValidatorOmitNumberPassingInvalid(t *testing.T) {
 	type MyNumber int
 	myVal := omit.Val[MyNumber]{}
 	myVal.Set(MyNumber(1))
-	v = valgo.Is(OmitNumber(myVal).Passing(func(val MyNumber) bool {
-		return val == 2
+	v = valgo.Is(OmitNumber(myVal).Passing(func(v omit.Val[MyNumber]) bool {
+		val, ok := v.Get()
+		return ok && val == 2
 	}))
 	assert.False(t, v.Valid())
 	assert.Equal(t,
@@ -518,8 +522,9 @@ func TestValidatorOmitNumberPassingInvalid(t *testing.T) {
 
 	// Test unset value
 	unsetVal := omit.Val[int]{}
-	v = valgo.Is(OmitNumber(unsetVal).Passing(func(val int) bool {
-		return val == 1
+	v = valgo.Is(OmitNumber(unsetVal).Passing(func(v omit.Val[int]) bool {
+		val, ok := v.Get()
+		return ok && val == 1
 	}))
 	assert.False(t, v.Valid())
 	assert.NotEmpty(t, v.Errors())

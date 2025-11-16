@@ -459,8 +459,9 @@ func TestValidatorOmitUintPassingValid(t *testing.T) {
 
 	val := omit.Val[uint]{}
 	val.Set(1)
-	v = valgo.Is(OmitUint(val).Passing(func(val uint) bool {
-		return val == 1
+	v = valgo.Is(OmitUint(val).Passing(func(v omit.Val[uint]) bool {
+		val, ok := v.Get()
+		return ok && val == 1
 	}))
 	assert.True(t, v.Valid())
 	assert.Empty(t, v.Errors())
@@ -469,8 +470,9 @@ func TestValidatorOmitUintPassingValid(t *testing.T) {
 	type MyUint uint
 	myVal := omit.Val[MyUint]{}
 	myVal.Set(MyUint(1))
-	v = valgo.Is(OmitUint(myVal).Passing(func(val MyUint) bool {
-		return val == 1
+	v = valgo.Is(OmitUint(myVal).Passing(func(v omit.Val[MyUint]) bool {
+		val, ok := v.Get()
+		return ok && val == 1
 	}))
 	assert.True(t, v.Valid())
 	assert.Empty(t, v.Errors())
@@ -481,8 +483,9 @@ func TestValidatorOmitUintPassingInvalid(t *testing.T) {
 
 	val := omit.Val[uint]{}
 	val.Set(1)
-	v = valgo.Is(OmitUint(val).Passing(func(val uint) bool {
-		return val == 2
+	v = valgo.Is(OmitUint(val).Passing(func(v omit.Val[uint]) bool {
+		val, ok := v.Get()
+		return ok && val == 2
 	}))
 	assert.False(t, v.Valid())
 	assert.Equal(t,
@@ -493,8 +496,9 @@ func TestValidatorOmitUintPassingInvalid(t *testing.T) {
 	type MyUint uint
 	myVal := omit.Val[MyUint]{}
 	myVal.Set(MyUint(1))
-	v = valgo.Is(OmitUint(myVal).Passing(func(val MyUint) bool {
-		return val == 2
+	v = valgo.Is(OmitUint(myVal).Passing(func(v omit.Val[MyUint]) bool {
+		val, ok := v.Get()
+		return ok && val == 2
 	}))
 	assert.False(t, v.Valid())
 	assert.Equal(t,
@@ -503,8 +507,9 @@ func TestValidatorOmitUintPassingInvalid(t *testing.T) {
 
 	// Test unset value
 	unsetVal := omit.Val[uint]{}
-	v = valgo.Is(OmitUint(unsetVal).Passing(func(val uint) bool {
-		return val == 1
+	v = valgo.Is(OmitUint(unsetVal).Passing(func(v omit.Val[uint]) bool {
+		val, ok := v.Get()
+		return ok && val == 1
 	}))
 	assert.False(t, v.Valid())
 	assert.NotEmpty(t, v.Errors())

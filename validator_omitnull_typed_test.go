@@ -11,8 +11,9 @@ import (
 func TestValidatorOmitNullTypedConstructor(t *testing.T) {
 	val1 := omitnull.Val[int]{}
 	val1.Set(10)
-	v := valgo.Is(OmitNullTyped(val1).Not().Passing(func(val int) bool {
-		return val == 11
+	v := valgo.Is(OmitNullTyped(val1).Not().Passing(func(v omitnull.Val[int]) bool {
+		val, ok := v.Get()
+		return ok && val == 11
 	}))
 	assert.True(t, v.Valid())
 	assert.Empty(t, v.Errors())
@@ -28,8 +29,9 @@ func TestValidatorOmitNullTypedConstructor(t *testing.T) {
 func TestValidatorOmitNullTypedNot(t *testing.T) {
 	val := omitnull.Val[int]{}
 	val.Set(10)
-	v := valgo.Is(OmitNullTyped(val).Not().Passing(func(val int) bool {
-		return val == 11
+	v := valgo.Is(OmitNullTyped(val).Not().Passing(func(v omitnull.Val[int]) bool {
+		val, ok := v.Get()
+		return ok && val == 11
 	}))
 	assert.True(t, v.Valid())
 	assert.Empty(t, v.Errors())
@@ -107,8 +109,9 @@ func TestValidatorOmitNullTypedPassingValid(t *testing.T) {
 
 	valTen := omitnull.Val[int]{}
 	valTen.Set(10)
-	v = valgo.Is(OmitNullTyped(valTen).Passing(func(val int) bool {
-		return val == 10
+	v = valgo.Is(OmitNullTyped(valTen).Passing(func(v omitnull.Val[int]) bool {
+		val, ok := v.Get()
+		return ok && val == 10
 	}))
 	assert.True(t, v.Valid())
 	assert.Empty(t, v.Errors())
@@ -116,8 +119,9 @@ func TestValidatorOmitNullTypedPassingValid(t *testing.T) {
 	type Status string
 	status := omitnull.Val[Status]{}
 	status.Set(Status("running"))
-	v = valgo.Is(OmitNullTyped(status).Passing(func(s Status) bool {
-		return s == "running" || s == "paused"
+	v = valgo.Is(OmitNullTyped(status).Passing(func(v omitnull.Val[Status]) bool {
+		s, ok := v.Get()
+		return ok && (s == "running" || s == "paused")
 	}))
 	assert.True(t, v.Valid())
 	assert.Empty(t, v.Errors())
@@ -128,8 +132,9 @@ func TestValidatorOmitNullTypedPassingInvalid(t *testing.T) {
 
 	valTen := omitnull.Val[int]{}
 	valTen.Set(10)
-	v = valgo.Is(OmitNullTyped(valTen).Passing(func(val int) bool {
-		return val == 9
+	v = valgo.Is(OmitNullTyped(valTen).Passing(func(v omitnull.Val[int]) bool {
+		val, ok := v.Get()
+		return ok && val == 9
 	}))
 	assert.False(t, v.Valid())
 	assert.Equal(t,
@@ -139,8 +144,9 @@ func TestValidatorOmitNullTypedPassingInvalid(t *testing.T) {
 	type Status string
 	status := omitnull.Val[Status]{}
 	status.Set(Status("stopped"))
-	v = valgo.Is(OmitNullTyped(status).Passing(func(s Status) bool {
-		return s == "running" || s == "paused"
+	v = valgo.Is(OmitNullTyped(status).Passing(func(v omitnull.Val[Status]) bool {
+		s, ok := v.Get()
+		return ok && (s == "running" || s == "paused")
 	}))
 	assert.False(t, v.Valid())
 	assert.Equal(t,
@@ -150,16 +156,18 @@ func TestValidatorOmitNullTypedPassingInvalid(t *testing.T) {
 	// Test null value
 	nullVal := omitnull.Val[int]{}
 	nullVal.Null()
-	v = valgo.Is(OmitNullTyped(nullVal).Passing(func(val int) bool {
-		return val == 10
+	v = valgo.Is(OmitNullTyped(nullVal).Passing(func(v omitnull.Val[int]) bool {
+		val, ok := v.Get()
+		return ok && val == 10
 	}))
 	assert.False(t, v.Valid())
 	assert.NotEmpty(t, v.Errors())
 
 	// Test unset value
 	unsetVal := omitnull.Val[int]{}
-	v = valgo.Is(OmitNullTyped(unsetVal).Passing(func(val int) bool {
-		return val == 10
+	v = valgo.Is(OmitNullTyped(unsetVal).Passing(func(v omitnull.Val[int]) bool {
+		val, ok := v.Get()
+		return ok && val == 10
 	}))
 	assert.False(t, v.Valid())
 	assert.NotEmpty(t, v.Errors())
@@ -274,7 +282,7 @@ func TestValidatorOmitNullTypedOrOperatorWithIs(t *testing.T) {
 	// Testing Or operation with two valid conditions
 	val1 := omitnull.Val[bool]{}
 	val1.Set(true)
-	v = valgo.Is(OmitNullTyped(val1).Passing(func(val bool) bool { return val == true }).Or().Passing(func(val bool) bool { return val == true }))
+	v = valgo.Is(OmitNullTyped(val1).Passing(func(v omitnull.Val[bool]) bool { val, ok := v.Get(); return ok && val == true }).Or().Passing(func(v omitnull.Val[bool]) bool { val, ok := v.Get(); return ok && val == true }))
 	assert.True(t, v.Valid())
 	assert.Equal(t, _true || true, v.Valid())
 	assert.Empty(t, v.Errors())
@@ -282,7 +290,7 @@ func TestValidatorOmitNullTypedOrOperatorWithIs(t *testing.T) {
 	// Testing Or operation with left invalid and right valid conditions
 	val2 := omitnull.Val[bool]{}
 	val2.Set(true)
-	v = valgo.Is(OmitNullTyped(val2).Passing(func(val bool) bool { return val == false }).Or().Passing(func(val bool) bool { return val == true }))
+	v = valgo.Is(OmitNullTyped(val2).Passing(func(v omitnull.Val[bool]) bool { val, ok := v.Get(); return ok && val == false }).Or().Passing(func(v omitnull.Val[bool]) bool { val, ok := v.Get(); return ok && val == true }))
 	assert.True(t, v.Valid())
 	assert.Equal(t, false || true, v.Valid())
 	assert.Empty(t, v.Errors())
@@ -290,7 +298,7 @@ func TestValidatorOmitNullTypedOrOperatorWithIs(t *testing.T) {
 	// Testing Or operation with left valid and right invalid conditions
 	val3 := omitnull.Val[bool]{}
 	val3.Set(true)
-	v = valgo.Is(OmitNullTyped(val3).Passing(func(val bool) bool { return val == true }).Or().Passing(func(val bool) bool { return val == false }))
+	v = valgo.Is(OmitNullTyped(val3).Passing(func(v omitnull.Val[bool]) bool { val, ok := v.Get(); return ok && val == true }).Or().Passing(func(v omitnull.Val[bool]) bool { val, ok := v.Get(); return ok && val == false }))
 	assert.True(t, v.Valid())
 	assert.Equal(t, true || false, v.Valid())
 	assert.Empty(t, v.Errors())
@@ -298,7 +306,7 @@ func TestValidatorOmitNullTypedOrOperatorWithIs(t *testing.T) {
 	// Testing Or operation with two invalid conditions
 	val4 := omitnull.Val[bool]{}
 	val4.Set(true)
-	v = valgo.Is(OmitNullTyped(val4).Passing(func(val bool) bool { return val == false }).Or().Passing(func(val bool) bool { return val == false }))
+	v = valgo.Is(OmitNullTyped(val4).Passing(func(v omitnull.Val[bool]) bool { val, ok := v.Get(); return ok && val == false }).Or().Passing(func(v omitnull.Val[bool]) bool { val, ok := v.Get(); return ok && val == false }))
 	assert.False(t, v.Valid())
 	assert.Equal(t, _false || false, v.Valid())
 	assert.NotEmpty(t, v.Errors())
@@ -306,7 +314,7 @@ func TestValidatorOmitNullTypedOrOperatorWithIs(t *testing.T) {
 	// Testing And operation (default when no Or() function is used) with left valid and right invalid conditions
 	val5 := omitnull.Val[bool]{}
 	val5.Set(true)
-	v = valgo.Is(OmitNullTyped(val5).Passing(func(val bool) bool { return val == true }).Passing(func(val bool) bool { return val == false }))
+	v = valgo.Is(OmitNullTyped(val5).Passing(func(v omitnull.Val[bool]) bool { val, ok := v.Get(); return ok && val == true }).Passing(func(v omitnull.Val[bool]) bool { val, ok := v.Get(); return ok && val == false }))
 	assert.False(t, v.Valid())
 	assert.Equal(t, true && false, v.Valid())
 	assert.NotEmpty(t, v.Errors())
@@ -314,7 +322,7 @@ func TestValidatorOmitNullTypedOrOperatorWithIs(t *testing.T) {
 	// Testing combination of Not and Or operators with left valid and right invalid conditions
 	val6 := omitnull.Val[bool]{}
 	val6.Set(true)
-	v = valgo.Is(OmitNullTyped(val6).Not().Passing(func(val bool) bool { return val == false }).Or().Passing(func(val bool) bool { return val == false }))
+	v = valgo.Is(OmitNullTyped(val6).Not().Passing(func(v omitnull.Val[bool]) bool { val, ok := v.Get(); return ok && val == false }).Or().Passing(func(v omitnull.Val[bool]) bool { val, ok := v.Get(); return ok && val == false }))
 	assert.True(t, v.Valid())
 	assert.Equal(t, !false || false, v.Valid())
 	assert.Empty(t, v.Errors())
@@ -322,7 +330,7 @@ func TestValidatorOmitNullTypedOrOperatorWithIs(t *testing.T) {
 	// Testing combination of Not and Or operators with left invalid and right valid conditions
 	val7 := omitnull.Val[bool]{}
 	val7.Set(true)
-	v = valgo.Is(OmitNullTyped(val7).Not().Passing(func(val bool) bool { return val == true }).Or().Passing(func(val bool) bool { return val == true }))
+	v = valgo.Is(OmitNullTyped(val7).Not().Passing(func(v omitnull.Val[bool]) bool { val, ok := v.Get(); return ok && val == true }).Or().Passing(func(v omitnull.Val[bool]) bool { val, ok := v.Get(); return ok && val == true }))
 	assert.True(t, v.Valid())
 	assert.Equal(t, !true || true, v.Valid())
 	assert.Empty(t, v.Errors())
@@ -330,7 +338,7 @@ func TestValidatorOmitNullTypedOrOperatorWithIs(t *testing.T) {
 	// Testing multiple Or operations in sequence with the first condition being valid
 	val8 := omitnull.Val[bool]{}
 	val8.Set(true)
-	v = valgo.Is(OmitNullTyped(val8).Passing(func(val bool) bool { return val == true }).Or().Passing(func(val bool) bool { return val == false }).Or().Passing(func(val bool) bool { return val == false }))
+	v = valgo.Is(OmitNullTyped(val8).Passing(func(v omitnull.Val[bool]) bool { val, ok := v.Get(); return ok && val == true }).Or().Passing(func(v omitnull.Val[bool]) bool { val, ok := v.Get(); return ok && val == false }).Or().Passing(func(v omitnull.Val[bool]) bool { val, ok := v.Get(); return ok && val == false }))
 	assert.True(t, v.Valid())
 	assert.Equal(t, true || _false || false, v.Valid())
 	assert.Empty(t, v.Errors())
@@ -338,7 +346,7 @@ func TestValidatorOmitNullTypedOrOperatorWithIs(t *testing.T) {
 	// Testing multiple Or operations in sequence with the last condition being valid
 	val9 := omitnull.Val[bool]{}
 	val9.Set(true)
-	v = valgo.Is(OmitNullTyped(val9).Passing(func(val bool) bool { return val == false }).Or().Passing(func(val bool) bool { return val == false }).Or().Passing(func(val bool) bool { return val == true }))
+	v = valgo.Is(OmitNullTyped(val9).Passing(func(v omitnull.Val[bool]) bool { val, ok := v.Get(); return ok && val == false }).Or().Passing(func(v omitnull.Val[bool]) bool { val, ok := v.Get(); return ok && val == false }).Or().Passing(func(v omitnull.Val[bool]) bool { val, ok := v.Get(); return ok && val == true }))
 	assert.True(t, v.Valid())
 	assert.Equal(t, _false || false || true, v.Valid())
 	assert.Empty(t, v.Errors())
@@ -346,7 +354,7 @@ func TestValidatorOmitNullTypedOrOperatorWithIs(t *testing.T) {
 	// Testing invalid Or operation then valid And operation
 	val10 := omitnull.Val[bool]{}
 	val10.Set(true)
-	v = valgo.Is(OmitNullTyped(val10).Passing(func(val bool) bool { return val == false }).Or().Passing(func(val bool) bool { return val == true }).Passing(func(val bool) bool { return val == true }))
+	v = valgo.Is(OmitNullTyped(val10).Passing(func(v omitnull.Val[bool]) bool { val, ok := v.Get(); return ok && val == false }).Or().Passing(func(v omitnull.Val[bool]) bool { val, ok := v.Get(); return ok && val == true }).Passing(func(v omitnull.Val[bool]) bool { val, ok := v.Get(); return ok && val == true }))
 	assert.True(t, v.Valid())
 	assert.Equal(t, false || _true && true, v.Valid())
 	assert.Empty(t, v.Errors())
@@ -354,7 +362,7 @@ func TestValidatorOmitNullTypedOrOperatorWithIs(t *testing.T) {
 	// Testing valid Or operation then invalid And operation
 	val11 := omitnull.Val[bool]{}
 	val11.Set(true)
-	v = valgo.Is(OmitNullTyped(val11).Passing(func(val bool) bool { return val == false }).Or().Passing(func(val bool) bool { return val == true }).Passing(func(val bool) bool { return val == false }))
+	v = valgo.Is(OmitNullTyped(val11).Passing(func(v omitnull.Val[bool]) bool { val, ok := v.Get(); return ok && val == false }).Or().Passing(func(v omitnull.Val[bool]) bool { val, ok := v.Get(); return ok && val == true }).Passing(func(v omitnull.Val[bool]) bool { val, ok := v.Get(); return ok && val == false }))
 	assert.False(t, v.Valid())
 	assert.Equal(t, false || true && false, v.Valid())
 	assert.NotEmpty(t, v.Errors())
@@ -362,7 +370,7 @@ func TestValidatorOmitNullTypedOrOperatorWithIs(t *testing.T) {
 	// Testing valid And operation then invalid Or operation
 	val12 := omitnull.Val[bool]{}
 	val12.Set(true)
-	v = valgo.Is(OmitNullTyped(val12).Passing(func(val bool) bool { return val == true }).Passing(func(val bool) bool { return val == true }).Or().Passing(func(val bool) bool { return val == false }))
+	v = valgo.Is(OmitNullTyped(val12).Passing(func(v omitnull.Val[bool]) bool { val, ok := v.Get(); return ok && val == true }).Passing(func(v omitnull.Val[bool]) bool { val, ok := v.Get(); return ok && val == true }).Or().Passing(func(v omitnull.Val[bool]) bool { val, ok := v.Get(); return ok && val == false }))
 	assert.True(t, v.Valid())
 	assert.Equal(t, _true && true || false, v.Valid())
 	assert.Empty(t, v.Errors())
@@ -370,7 +378,7 @@ func TestValidatorOmitNullTypedOrOperatorWithIs(t *testing.T) {
 	// Testing invalid And operation then valid Or operation
 	val13 := omitnull.Val[bool]{}
 	val13.Set(true)
-	v = valgo.Is(OmitNullTyped(val13).Passing(func(val bool) bool { return val == true }).Passing(func(val bool) bool { return val == false }).Or().Passing(func(val bool) bool { return val == true }))
+	v = valgo.Is(OmitNullTyped(val13).Passing(func(v omitnull.Val[bool]) bool { val, ok := v.Get(); return ok && val == true }).Passing(func(v omitnull.Val[bool]) bool { val, ok := v.Get(); return ok && val == false }).Or().Passing(func(v omitnull.Val[bool]) bool { val, ok := v.Get(); return ok && val == true }))
 	assert.True(t, v.Valid())
 	assert.Equal(t, true && false || true, v.Valid())
 	assert.Empty(t, v.Errors())
@@ -387,7 +395,7 @@ func TestValidatorOmitNullTypedOrOperatorWithCheck(t *testing.T) {
 	// Testing Or operation with two valid conditions
 	val1 := omitnull.Val[bool]{}
 	val1.Set(true)
-	v = valgo.Check(OmitNullTyped(val1).Passing(func(val bool) bool { return val == true }).Or().Passing(func(val bool) bool { return val == true }))
+	v = valgo.Check(OmitNullTyped(val1).Passing(func(v omitnull.Val[bool]) bool { val, ok := v.Get(); return ok && val == true }).Or().Passing(func(v omitnull.Val[bool]) bool { val, ok := v.Get(); return ok && val == true }))
 	assert.True(t, v.Valid())
 	assert.Equal(t, _true || true, v.Valid())
 	assert.Empty(t, v.Errors())
@@ -395,7 +403,7 @@ func TestValidatorOmitNullTypedOrOperatorWithCheck(t *testing.T) {
 	// Testing Or operation with left invalid and right valid conditions
 	val2 := omitnull.Val[bool]{}
 	val2.Set(true)
-	v = valgo.Check(OmitNullTyped(val2).Passing(func(val bool) bool { return val == false }).Or().Passing(func(val bool) bool { return val == true }))
+	v = valgo.Check(OmitNullTyped(val2).Passing(func(v omitnull.Val[bool]) bool { val, ok := v.Get(); return ok && val == false }).Or().Passing(func(v omitnull.Val[bool]) bool { val, ok := v.Get(); return ok && val == true }))
 	assert.True(t, v.Valid())
 	assert.Equal(t, false || true, v.Valid())
 	assert.Empty(t, v.Errors())
@@ -403,7 +411,7 @@ func TestValidatorOmitNullTypedOrOperatorWithCheck(t *testing.T) {
 	// Testing Or operation with left valid and right invalid conditions
 	val3 := omitnull.Val[bool]{}
 	val3.Set(true)
-	v = valgo.Check(OmitNullTyped(val3).Passing(func(val bool) bool { return val == true }).Or().Passing(func(val bool) bool { return val == false }))
+	v = valgo.Check(OmitNullTyped(val3).Passing(func(v omitnull.Val[bool]) bool { val, ok := v.Get(); return ok && val == true }).Or().Passing(func(v omitnull.Val[bool]) bool { val, ok := v.Get(); return ok && val == false }))
 	assert.True(t, v.Valid())
 	assert.Equal(t, true || false, v.Valid())
 	assert.Empty(t, v.Errors())
@@ -411,7 +419,7 @@ func TestValidatorOmitNullTypedOrOperatorWithCheck(t *testing.T) {
 	// Testing Or operation with two invalid conditions
 	val4 := omitnull.Val[bool]{}
 	val4.Set(true)
-	v = valgo.Check(OmitNullTyped(val4).Passing(func(val bool) bool { return val == false }).Or().Passing(func(val bool) bool { return val == false }))
+	v = valgo.Check(OmitNullTyped(val4).Passing(func(v omitnull.Val[bool]) bool { val, ok := v.Get(); return ok && val == false }).Or().Passing(func(v omitnull.Val[bool]) bool { val, ok := v.Get(); return ok && val == false }))
 	assert.False(t, v.Valid())
 	assert.Equal(t, _false || false, v.Valid())
 	assert.NotEmpty(t, v.Errors())
@@ -419,7 +427,7 @@ func TestValidatorOmitNullTypedOrOperatorWithCheck(t *testing.T) {
 	// Testing And operation (default when no Or() function is used) with left valid and right invalid conditions
 	val5 := omitnull.Val[bool]{}
 	val5.Set(true)
-	v = valgo.Check(OmitNullTyped(val5).Passing(func(val bool) bool { return val == true }).Passing(func(val bool) bool { return val == false }))
+	v = valgo.Check(OmitNullTyped(val5).Passing(func(v omitnull.Val[bool]) bool { val, ok := v.Get(); return ok && val == true }).Passing(func(v omitnull.Val[bool]) bool { val, ok := v.Get(); return ok && val == false }))
 	assert.False(t, v.Valid())
 	assert.Equal(t, true && false, v.Valid())
 	assert.NotEmpty(t, v.Errors())
@@ -427,7 +435,7 @@ func TestValidatorOmitNullTypedOrOperatorWithCheck(t *testing.T) {
 	// Testing combination of Not and Or operators with left valid and right invalid conditions
 	val6 := omitnull.Val[bool]{}
 	val6.Set(true)
-	v = valgo.Check(OmitNullTyped(val6).Not().Passing(func(val bool) bool { return val == false }).Or().Passing(func(val bool) bool { return val == false }))
+	v = valgo.Check(OmitNullTyped(val6).Not().Passing(func(v omitnull.Val[bool]) bool { val, ok := v.Get(); return ok && val == false }).Or().Passing(func(v omitnull.Val[bool]) bool { val, ok := v.Get(); return ok && val == false }))
 	assert.True(t, v.Valid())
 	assert.Equal(t, !false || false, v.Valid())
 	assert.Empty(t, v.Errors())
@@ -435,7 +443,7 @@ func TestValidatorOmitNullTypedOrOperatorWithCheck(t *testing.T) {
 	// Testing combination of Not and Or operators with left invalid and right valid conditions
 	val7 := omitnull.Val[bool]{}
 	val7.Set(true)
-	v = valgo.Check(OmitNullTyped(val7).Not().Passing(func(val bool) bool { return val == true }).Or().Passing(func(val bool) bool { return val == true }))
+	v = valgo.Check(OmitNullTyped(val7).Not().Passing(func(v omitnull.Val[bool]) bool { val, ok := v.Get(); return ok && val == true }).Or().Passing(func(v omitnull.Val[bool]) bool { val, ok := v.Get(); return ok && val == true }))
 	assert.True(t, v.Valid())
 	assert.Equal(t, !true || true, v.Valid())
 	assert.Empty(t, v.Errors())
@@ -443,7 +451,7 @@ func TestValidatorOmitNullTypedOrOperatorWithCheck(t *testing.T) {
 	// Testing multiple Or operations in sequence with the first condition being valid
 	val8 := omitnull.Val[bool]{}
 	val8.Set(true)
-	v = valgo.Check(OmitNullTyped(val8).Passing(func(val bool) bool { return val == true }).Or().Passing(func(val bool) bool { return val == false }).Or().Passing(func(val bool) bool { return val == false }))
+	v = valgo.Check(OmitNullTyped(val8).Passing(func(v omitnull.Val[bool]) bool { val, ok := v.Get(); return ok && val == true }).Or().Passing(func(v omitnull.Val[bool]) bool { val, ok := v.Get(); return ok && val == false }).Or().Passing(func(v omitnull.Val[bool]) bool { val, ok := v.Get(); return ok && val == false }))
 	assert.True(t, v.Valid())
 	assert.Equal(t, true || _false || false, v.Valid())
 	assert.Empty(t, v.Errors())
@@ -451,7 +459,7 @@ func TestValidatorOmitNullTypedOrOperatorWithCheck(t *testing.T) {
 	// Testing multiple Or operations in sequence with the last condition being valid
 	val9 := omitnull.Val[bool]{}
 	val9.Set(true)
-	v = valgo.Check(OmitNullTyped(val9).Passing(func(val bool) bool { return val == false }).Or().Passing(func(val bool) bool { return val == false }).Or().Passing(func(val bool) bool { return val == true }))
+	v = valgo.Check(OmitNullTyped(val9).Passing(func(v omitnull.Val[bool]) bool { val, ok := v.Get(); return ok && val == false }).Or().Passing(func(v omitnull.Val[bool]) bool { val, ok := v.Get(); return ok && val == false }).Or().Passing(func(v omitnull.Val[bool]) bool { val, ok := v.Get(); return ok && val == true }))
 	assert.True(t, v.Valid())
 	assert.Equal(t, _false || false || true, v.Valid())
 	assert.Empty(t, v.Errors())
@@ -459,7 +467,7 @@ func TestValidatorOmitNullTypedOrOperatorWithCheck(t *testing.T) {
 	// Testing invalid Or operation then valid And operation
 	val10 := omitnull.Val[bool]{}
 	val10.Set(true)
-	v = valgo.Check(OmitNullTyped(val10).Passing(func(val bool) bool { return val == false }).Or().Passing(func(val bool) bool { return val == true }).Passing(func(val bool) bool { return val == true }))
+	v = valgo.Check(OmitNullTyped(val10).Passing(func(v omitnull.Val[bool]) bool { val, ok := v.Get(); return ok && val == false }).Or().Passing(func(v omitnull.Val[bool]) bool { val, ok := v.Get(); return ok && val == true }).Passing(func(v omitnull.Val[bool]) bool { val, ok := v.Get(); return ok && val == true }))
 	assert.True(t, v.Valid())
 	assert.Equal(t, false || _true && true, v.Valid())
 	assert.Empty(t, v.Errors())
@@ -467,7 +475,7 @@ func TestValidatorOmitNullTypedOrOperatorWithCheck(t *testing.T) {
 	// Testing valid Or operation then invalid And operation
 	val11 := omitnull.Val[bool]{}
 	val11.Set(true)
-	v = valgo.Check(OmitNullTyped(val11).Passing(func(val bool) bool { return val == false }).Or().Passing(func(val bool) bool { return val == true }).Passing(func(val bool) bool { return val == false }))
+	v = valgo.Check(OmitNullTyped(val11).Passing(func(v omitnull.Val[bool]) bool { val, ok := v.Get(); return ok && val == false }).Or().Passing(func(v omitnull.Val[bool]) bool { val, ok := v.Get(); return ok && val == true }).Passing(func(v omitnull.Val[bool]) bool { val, ok := v.Get(); return ok && val == false }))
 	assert.False(t, v.Valid())
 	assert.Equal(t, false || true && false, v.Valid())
 	assert.NotEmpty(t, v.Errors())
@@ -475,7 +483,7 @@ func TestValidatorOmitNullTypedOrOperatorWithCheck(t *testing.T) {
 	// Testing valid And operation then invalid Or operation
 	val12 := omitnull.Val[bool]{}
 	val12.Set(true)
-	v = valgo.Check(OmitNullTyped(val12).Passing(func(val bool) bool { return val == true }).Passing(func(val bool) bool { return val == true }).Or().Passing(func(val bool) bool { return val == false }))
+	v = valgo.Check(OmitNullTyped(val12).Passing(func(v omitnull.Val[bool]) bool { val, ok := v.Get(); return ok && val == true }).Passing(func(v omitnull.Val[bool]) bool { val, ok := v.Get(); return ok && val == true }).Or().Passing(func(v omitnull.Val[bool]) bool { val, ok := v.Get(); return ok && val == false }))
 	assert.True(t, v.Valid())
 	assert.Equal(t, _true && true || false, v.Valid())
 	assert.Empty(t, v.Errors())
@@ -483,7 +491,7 @@ func TestValidatorOmitNullTypedOrOperatorWithCheck(t *testing.T) {
 	// Testing invalid And operation then valid Or operation
 	val13 := omitnull.Val[bool]{}
 	val13.Set(true)
-	v = valgo.Check(OmitNullTyped(val13).Passing(func(val bool) bool { return val == true }).Passing(func(val bool) bool { return val == false }).Or().Passing(func(val bool) bool { return val == true }))
+	v = valgo.Check(OmitNullTyped(val13).Passing(func(v omitnull.Val[bool]) bool { val, ok := v.Get(); return ok && val == true }).Passing(func(v omitnull.Val[bool]) bool { val, ok := v.Get(); return ok && val == false }).Or().Passing(func(v omitnull.Val[bool]) bool { val, ok := v.Get(); return ok && val == true }))
 	assert.True(t, v.Valid())
 	assert.Equal(t, true && false || true, v.Valid())
 	assert.Empty(t, v.Errors())

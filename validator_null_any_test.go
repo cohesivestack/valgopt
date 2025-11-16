@@ -145,8 +145,9 @@ func TestValidatorNullAnyPassingValid(t *testing.T) {
 
 	valTen := null.Val[any]{}
 	valTen.Set(10)
-	v = valgo.Is(NullAny(valTen).Passing(func(val any) bool {
-		return val == 10
+	v = valgo.Is(NullAny(valTen).Passing(func(v null.Val[any]) bool {
+		val, ok := v.Get()
+		return ok && val == 10
 	}))
 	assert.True(t, v.Valid())
 	assert.Empty(t, v.Errors())
@@ -157,8 +158,9 @@ func TestValidatorNullAnyPassingInvalid(t *testing.T) {
 
 	valTen := null.Val[any]{}
 	valTen.Set(10)
-	v = valgo.Is(NullAny(valTen).Passing(func(val any) bool {
-		return val == 9
+	v = valgo.Is(NullAny(valTen).Passing(func(v null.Val[any]) bool {
+		val, ok := v.Get()
+		return ok && val == 9
 	}))
 	assert.False(t, v.Valid())
 	assert.Equal(t,
@@ -167,8 +169,9 @@ func TestValidatorNullAnyPassingInvalid(t *testing.T) {
 
 	// Test null value
 	nullVal := null.Val[any]{}
-	v = valgo.Is(NullAny(nullVal).Passing(func(val any) bool {
-		return val == 10
+	v = valgo.Is(NullAny(nullVal).Passing(func(v null.Val[any]) bool {
+		val, ok := v.Get()
+		return ok && val == 10
 	}))
 	assert.False(t, v.Valid())
 	assert.NotEmpty(t, v.Errors())

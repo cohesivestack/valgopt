@@ -188,8 +188,9 @@ func TestValidatorOmitNullBooleanPassingValid(t *testing.T) {
 
 	val := omitnull.Val[bool]{}
 	val.Set(true)
-	v = valgo.Is(OmitNullBoolean(val).Passing(func(val bool) bool {
-		return val == true
+	v = valgo.Is(OmitNullBoolean(val).Passing(func(v omitnull.Val[bool]) bool {
+		val, ok := v.Get()
+		return ok && val == true
 	}))
 	assert.True(t, v.Valid())
 	assert.Empty(t, v.Errors())
@@ -198,8 +199,9 @@ func TestValidatorOmitNullBooleanPassingValid(t *testing.T) {
 	type MyBool bool
 	myVal := omitnull.Val[MyBool]{}
 	myVal.Set(MyBool(true))
-	v = valgo.Is(OmitNullBoolean(myVal).Passing(func(val MyBool) bool {
-		return val == true
+	v = valgo.Is(OmitNullBoolean(myVal).Passing(func(v omitnull.Val[MyBool]) bool {
+		val, ok := v.Get()
+		return ok && val == true
 	}))
 	assert.True(t, v.Valid())
 	assert.Empty(t, v.Errors())
@@ -210,8 +212,9 @@ func TestValidatorOmitNullBooleanPassingInvalid(t *testing.T) {
 
 	val := omitnull.Val[bool]{}
 	val.Set(false)
-	v = valgo.Is(OmitNullBoolean(val).Passing(func(val bool) bool {
-		return val == true
+	v = valgo.Is(OmitNullBoolean(val).Passing(func(v omitnull.Val[bool]) bool {
+		val, ok := v.Get()
+		return ok && val == true
 	}))
 	assert.False(t, v.Valid())
 	assert.Equal(t,
@@ -220,15 +223,17 @@ func TestValidatorOmitNullBooleanPassingInvalid(t *testing.T) {
 
 	nullVal := omitnull.Val[bool]{}
 	nullVal.Null()
-	v = valgo.Is(OmitNullBoolean(nullVal).Passing(func(val bool) bool {
-		return val == true
+	v = valgo.Is(OmitNullBoolean(nullVal).Passing(func(v omitnull.Val[bool]) bool {
+		val, ok := v.Get()
+		return ok && val == true
 	}))
 	assert.False(t, v.Valid())
 	assert.NotEmpty(t, v.Errors())
 
 	unsetVal := omitnull.Val[bool]{}
-	v = valgo.Is(OmitNullBoolean(unsetVal).Passing(func(val bool) bool {
-		return val == true
+	v = valgo.Is(OmitNullBoolean(unsetVal).Passing(func(v omitnull.Val[bool]) bool {
+		val, ok := v.Get()
+		return ok && val == true
 	}))
 	assert.False(t, v.Valid())
 	assert.NotEmpty(t, v.Errors())
@@ -237,8 +242,9 @@ func TestValidatorOmitNullBooleanPassingInvalid(t *testing.T) {
 	type MyBool bool
 	myVal := omitnull.Val[MyBool]{}
 	myVal.Set(MyBool(false))
-	v = valgo.Is(OmitNullBoolean(myVal).Passing(func(val MyBool) bool {
-		return val == true
+	v = valgo.Is(OmitNullBoolean(myVal).Passing(func(v omitnull.Val[MyBool]) bool {
+		val, ok := v.Get()
+		return ok && val == true
 	}))
 	assert.False(t, v.Valid())
 	assert.Equal(t,

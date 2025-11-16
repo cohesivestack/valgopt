@@ -145,8 +145,9 @@ func TestValidatorOmitAnyPassingValid(t *testing.T) {
 
 	valTen := omit.Val[any]{}
 	valTen.Set(10)
-	v = valgo.Is(OmitAny(valTen).Passing(func(val any) bool {
-		return val == 10
+	v = valgo.Is(OmitAny(valTen).Passing(func(v omit.Val[any]) bool {
+		val, ok := v.Get()
+		return ok && val == 10
 	}))
 	assert.True(t, v.Valid())
 	assert.Empty(t, v.Errors())
@@ -157,8 +158,9 @@ func TestValidatorOmitAnyPassingInvalid(t *testing.T) {
 
 	valTen := omit.Val[any]{}
 	valTen.Set(10)
-	v = valgo.Is(OmitAny(valTen).Passing(func(val any) bool {
-		return val == 9
+	v = valgo.Is(OmitAny(valTen).Passing(func(v omit.Val[any]) bool {
+		val, ok := v.Get()
+		return ok && val == 9
 	}))
 	assert.False(t, v.Valid())
 	assert.Equal(t,
@@ -167,8 +169,9 @@ func TestValidatorOmitAnyPassingInvalid(t *testing.T) {
 
 	// Test unset value
 	unsetVal := omit.Val[any]{}
-	v = valgo.Is(OmitAny(unsetVal).Passing(func(val any) bool {
-		return val == 10
+	v = valgo.Is(OmitAny(unsetVal).Passing(func(v omit.Val[any]) bool {
+		val, ok := v.Get()
+		return ok && val == 10
 	}))
 	assert.False(t, v.Valid())
 	assert.NotEmpty(t, v.Errors())

@@ -274,8 +274,9 @@ func TestValidatorOmitTimePassingValid(t *testing.T) {
 	now := time.Now()
 	val := omit.Val[time.Time]{}
 	val.Set(now)
-	v = valgo.Is(OmitTime(val).Passing(func(val time.Time) bool {
-		return val.Equal(now)
+	v = valgo.Is(OmitTime(val).Passing(func(v omit.Val[time.Time]) bool {
+		val, ok := v.Get()
+		return ok && val.Equal(now)
 	}))
 	assert.True(t, v.Valid())
 	assert.Empty(t, v.Errors())
@@ -287,8 +288,9 @@ func TestValidatorOmitTimePassingInvalid(t *testing.T) {
 	now := time.Now()
 	val := omit.Val[time.Time]{}
 	val.Set(now)
-	v = valgo.Is(OmitTime(val).Passing(func(val time.Time) bool {
-		return val.Equal(now.Add(1 * time.Hour))
+	v = valgo.Is(OmitTime(val).Passing(func(v omit.Val[time.Time]) bool {
+		val, ok := v.Get()
+		return ok && val.Equal(now.Add(1*time.Hour))
 	}))
 	assert.False(t, v.Valid())
 	assert.Equal(t,
@@ -297,8 +299,9 @@ func TestValidatorOmitTimePassingInvalid(t *testing.T) {
 
 	// Test unset value
 	unsetVal := omit.Val[time.Time]{}
-	v = valgo.Is(OmitTime(unsetVal).Passing(func(val time.Time) bool {
-		return val.Equal(now)
+	v = valgo.Is(OmitTime(unsetVal).Passing(func(v omit.Val[time.Time]) bool {
+		val, ok := v.Get()
+		return ok && val.Equal(now)
 	}))
 	assert.False(t, v.Valid())
 	assert.NotEmpty(t, v.Errors())

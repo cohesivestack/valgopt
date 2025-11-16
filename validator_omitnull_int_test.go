@@ -567,8 +567,9 @@ func TestValidatorOmitNullIntPassingValid(t *testing.T) {
 
 	val := omitnull.Val[int]{}
 	val.Set(2)
-	v = valgo.Is(OmitNullInt(val).Passing(func(val int) bool {
-		return val == 2
+	v = valgo.Is(OmitNullInt(val).Passing(func(v omitnull.Val[int]) bool {
+		val, ok := v.Get()
+		return ok && val == 2
 	}))
 	assert.True(t, v.Valid())
 	assert.Empty(t, v.Errors())
@@ -577,8 +578,9 @@ func TestValidatorOmitNullIntPassingValid(t *testing.T) {
 	type MyNumber int
 	myVal := omitnull.Val[MyNumber]{}
 	myVal.Set(MyNumber(2))
-	v = valgo.Is(OmitNullInt(myVal).Passing(func(val MyNumber) bool {
-		return val == 2
+	v = valgo.Is(OmitNullInt(myVal).Passing(func(v omitnull.Val[MyNumber]) bool {
+		val, ok := v.Get()
+		return ok && val == 2
 	}))
 	assert.True(t, v.Valid())
 	assert.Empty(t, v.Errors())
@@ -589,8 +591,9 @@ func TestValidatorOmitNullIntPassingInvalid(t *testing.T) {
 
 	val := omitnull.Val[int]{}
 	val.Set(1)
-	v = valgo.Is(OmitNullInt(val).Passing(func(val int) bool {
-		return val == 2
+	v = valgo.Is(OmitNullInt(val).Passing(func(v omitnull.Val[int]) bool {
+		val, ok := v.Get()
+		return ok && val == 2
 	}))
 	assert.False(t, v.Valid())
 	assert.Equal(t,
@@ -601,8 +604,9 @@ func TestValidatorOmitNullIntPassingInvalid(t *testing.T) {
 	type MyNumber int
 	myVal := omitnull.Val[MyNumber]{}
 	myVal.Set(MyNumber(1))
-	v = valgo.Is(OmitNullInt(myVal).Passing(func(val MyNumber) bool {
-		return val == 2
+	v = valgo.Is(OmitNullInt(myVal).Passing(func(v omitnull.Val[MyNumber]) bool {
+		val, ok := v.Get()
+		return ok && val == 2
 	}))
 	assert.False(t, v.Valid())
 	assert.Equal(t,
@@ -612,16 +616,18 @@ func TestValidatorOmitNullIntPassingInvalid(t *testing.T) {
 	// Test null value
 	nullVal := omitnull.Val[int]{}
 	nullVal.Null()
-	v = valgo.Is(OmitNullInt(nullVal).Passing(func(val int) bool {
-		return val == 1
+	v = valgo.Is(OmitNullInt(nullVal).Passing(func(v omitnull.Val[int]) bool {
+		val, ok := v.Get()
+		return ok && val == 1
 	}))
 	assert.False(t, v.Valid())
 	assert.NotEmpty(t, v.Errors())
 
 	// Test unset value
 	unsetVal := omitnull.Val[int]{}
-	v = valgo.Is(OmitNullInt(unsetVal).Passing(func(val int) bool {
-		return val == 1
+	v = valgo.Is(OmitNullInt(unsetVal).Passing(func(v omitnull.Val[int]) bool {
+		val, ok := v.Get()
+		return ok && val == 1
 	}))
 	assert.False(t, v.Valid())
 	assert.NotEmpty(t, v.Errors())

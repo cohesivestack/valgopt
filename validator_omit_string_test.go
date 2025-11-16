@@ -435,8 +435,9 @@ func TestValidatorOmitStringPassingValid(t *testing.T) {
 
 	val := omit.Val[string]{}
 	val.Set("text")
-	v = valgo.Is(OmitString(val).Passing(func(val string) bool {
-		return val == "text"
+	v = valgo.Is(OmitString(val).Passing(func(v omit.Val[string]) bool {
+		val, ok := v.Get()
+		return ok && val == "text"
 	}))
 	assert.True(t, v.Valid())
 	assert.Empty(t, v.Errors())
@@ -446,8 +447,9 @@ func TestValidatorOmitStringPassingValid(t *testing.T) {
 
 	myVal := omit.Val[MyString]{}
 	myVal.Set(MyString("text"))
-	v = valgo.Is(OmitString(myVal).Passing(func(val MyString) bool {
-		return val == "text"
+	v = valgo.Is(OmitString(myVal).Passing(func(v omit.Val[MyString]) bool {
+		val, ok := v.Get()
+		return ok && val == "text"
 	}))
 	assert.True(t, v.Valid())
 	assert.Empty(t, v.Errors())
@@ -459,8 +461,9 @@ func TestValidatorOmitStringPassingInvalid(t *testing.T) {
 
 	val := omit.Val[string]{}
 	val.Set("text1")
-	v = valgo.Is(OmitString(val).Passing(func(val string) bool {
-		return val == "text2"
+	v = valgo.Is(OmitString(val).Passing(func(v omit.Val[string]) bool {
+		val, ok := v.Get()
+		return ok && val == "text2"
 	}))
 	assert.False(t, v.Valid())
 	assert.Equal(t,
@@ -472,8 +475,9 @@ func TestValidatorOmitStringPassingInvalid(t *testing.T) {
 
 	myVal := omit.Val[MyString]{}
 	myVal.Set(MyString("text1"))
-	v = valgo.Is(OmitString(myVal).Passing(func(val MyString) bool {
-		return val == "text2"
+	v = valgo.Is(OmitString(myVal).Passing(func(v omit.Val[MyString]) bool {
+		val, ok := v.Get()
+		return ok && val == "text2"
 	}))
 	assert.False(t, v.Valid())
 	assert.Equal(t,

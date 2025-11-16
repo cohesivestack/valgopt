@@ -524,8 +524,9 @@ func TestValidatorNullNumberPassingValid(t *testing.T) {
 
 	val := null.Val[int]{}
 	val.Set(1)
-	v = valgo.Is(NullNumber(val).Passing(func(val int) bool {
-		return val == 1
+	v = valgo.Is(NullNumber(val).Passing(func(v null.Val[int]) bool {
+		val, ok := v.Get()
+		return ok && val == 1
 	}))
 	assert.True(t, v.Valid())
 	assert.Empty(t, v.Errors())
@@ -534,8 +535,9 @@ func TestValidatorNullNumberPassingValid(t *testing.T) {
 	type MyNumber int
 	myVal := null.Val[MyNumber]{}
 	myVal.Set(MyNumber(1))
-	v = valgo.Is(NullNumber(myVal).Passing(func(val MyNumber) bool {
-		return val == 1
+	v = valgo.Is(NullNumber(myVal).Passing(func(v null.Val[MyNumber]) bool {
+		val, ok := v.Get()
+		return ok && val == 1
 	}))
 	assert.True(t, v.Valid())
 	assert.Empty(t, v.Errors())
@@ -546,8 +548,9 @@ func TestValidatorNullNumberPassingInvalid(t *testing.T) {
 
 	val := null.Val[int]{}
 	val.Set(1)
-	v = valgo.Is(NullNumber(val).Passing(func(val int) bool {
-		return val == 2
+	v = valgo.Is(NullNumber(val).Passing(func(v null.Val[int]) bool {
+		val, ok := v.Get()
+		return ok && val == 2
 	}))
 	assert.False(t, v.Valid())
 	assert.Equal(t,
@@ -558,8 +561,9 @@ func TestValidatorNullNumberPassingInvalid(t *testing.T) {
 	type MyNumber int
 	myVal := null.Val[MyNumber]{}
 	myVal.Set(MyNumber(1))
-	v = valgo.Is(NullNumber(myVal).Passing(func(val MyNumber) bool {
-		return val == 2
+	v = valgo.Is(NullNumber(myVal).Passing(func(v null.Val[MyNumber]) bool {
+		val, ok := v.Get()
+		return ok && val == 2
 	}))
 	assert.False(t, v.Valid())
 	assert.Equal(t,
@@ -568,8 +572,9 @@ func TestValidatorNullNumberPassingInvalid(t *testing.T) {
 
 	// Test null value
 	nullVal := null.Val[int]{}
-	v = valgo.Is(NullNumber(nullVal).Passing(func(val int) bool {
-		return val == 1
+	v = valgo.Is(NullNumber(nullVal).Passing(func(v null.Val[int]) bool {
+		val, ok := v.Get()
+		return ok && val == 1
 	}))
 	assert.False(t, v.Valid())
 	assert.NotEmpty(t, v.Errors())

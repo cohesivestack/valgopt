@@ -499,8 +499,9 @@ func TestValidatorNullStringPassingValid(t *testing.T) {
 
 	val := null.Val[string]{}
 	val.Set("test")
-	v = valgo.Is(NullString(val).Passing(func(val string) bool {
-		return val == "test"
+	v = valgo.Is(NullString(val).Passing(func(v null.Val[string]) bool {
+		val, ok := v.Get()
+		return ok && val == "test"
 	}))
 	assert.True(t, v.Valid())
 	assert.Empty(t, v.Errors())
@@ -509,8 +510,9 @@ func TestValidatorNullStringPassingValid(t *testing.T) {
 	type MyString string
 	myVal := null.Val[MyString]{}
 	myVal.Set(MyString("test"))
-	v = valgo.Is(NullString(myVal).Passing(func(val MyString) bool {
-		return val == "test"
+	v = valgo.Is(NullString(myVal).Passing(func(v null.Val[MyString]) bool {
+		val, ok := v.Get()
+		return ok && val == "test"
 	}))
 	assert.True(t, v.Valid())
 	assert.Empty(t, v.Errors())
@@ -521,8 +523,9 @@ func TestValidatorNullStringPassingInvalid(t *testing.T) {
 
 	val := null.Val[string]{}
 	val.Set("test1")
-	v = valgo.Is(NullString(val).Passing(func(val string) bool {
-		return val == "test2"
+	v = valgo.Is(NullString(val).Passing(func(v null.Val[string]) bool {
+		val, ok := v.Get()
+		return ok && val == "test2"
 	}))
 	assert.False(t, v.Valid())
 	assert.Equal(t,
@@ -533,8 +536,9 @@ func TestValidatorNullStringPassingInvalid(t *testing.T) {
 	type MyString string
 	myVal := null.Val[MyString]{}
 	myVal.Set(MyString("test1"))
-	v = valgo.Is(NullString(myVal).Passing(func(val MyString) bool {
-		return val == "test2"
+	v = valgo.Is(NullString(myVal).Passing(func(v null.Val[MyString]) bool {
+		val, ok := v.Get()
+		return ok && val == "test2"
 	}))
 	assert.False(t, v.Valid())
 	assert.Equal(t,
@@ -543,8 +547,9 @@ func TestValidatorNullStringPassingInvalid(t *testing.T) {
 
 	// Test null value
 	nullVal := null.Val[string]{}
-	v = valgo.Is(NullString(nullVal).Passing(func(val string) bool {
-		return val == "test"
+	v = valgo.Is(NullString(nullVal).Passing(func(v null.Val[string]) bool {
+		val, ok := v.Get()
+		return ok && val == "test"
 	}))
 	assert.False(t, v.Valid())
 	assert.NotEmpty(t, v.Errors())

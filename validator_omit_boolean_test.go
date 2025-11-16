@@ -173,8 +173,9 @@ func TestValidatorOmitBooleanPassingValid(t *testing.T) {
 
 	val := omit.Val[bool]{}
 	val.Set(true)
-	v = valgo.Is(OmitBoolean(val).Passing(func(val bool) bool {
-		return val == true
+	v = valgo.Is(OmitBoolean(val).Passing(func(v omit.Val[bool]) bool {
+		val, ok := v.Get()
+		return ok && val == true
 	}))
 	assert.True(t, v.Valid())
 	assert.Empty(t, v.Errors())
@@ -183,8 +184,9 @@ func TestValidatorOmitBooleanPassingValid(t *testing.T) {
 	type MyBool bool
 	myVal := omit.Val[MyBool]{}
 	myVal.Set(MyBool(true))
-	v = valgo.Is(OmitBoolean(myVal).Passing(func(val MyBool) bool {
-		return val == true
+	v = valgo.Is(OmitBoolean(myVal).Passing(func(v omit.Val[MyBool]) bool {
+		val, ok := v.Get()
+		return ok && val == true
 	}))
 	assert.True(t, v.Valid())
 	assert.Empty(t, v.Errors())
@@ -195,8 +197,9 @@ func TestValidatorOmitBooleanPassingInvalid(t *testing.T) {
 
 	val := omit.Val[bool]{}
 	val.Set(false)
-	v = valgo.Is(OmitBoolean(val).Passing(func(val bool) bool {
-		return val == true
+	v = valgo.Is(OmitBoolean(val).Passing(func(v omit.Val[bool]) bool {
+		val, ok := v.Get()
+		return ok && val == true
 	}))
 	assert.False(t, v.Valid())
 	assert.Equal(t,
@@ -207,8 +210,9 @@ func TestValidatorOmitBooleanPassingInvalid(t *testing.T) {
 	type MyBool bool
 	myVal := omit.Val[MyBool]{}
 	myVal.Set(MyBool(false))
-	v = valgo.Is(OmitBoolean(myVal).Passing(func(val MyBool) bool {
-		return val == true
+	v = valgo.Is(OmitBoolean(myVal).Passing(func(v omit.Val[MyBool]) bool {
+		val, ok := v.Get()
+		return ok && val == true
 	}))
 	assert.False(t, v.Valid())
 	assert.Equal(t,
@@ -217,8 +221,9 @@ func TestValidatorOmitBooleanPassingInvalid(t *testing.T) {
 
 	// Test unset value
 	unsetVal := omit.Val[bool]{}
-	v = valgo.Is(OmitBoolean(unsetVal).Passing(func(val bool) bool {
-		return val == true
+	v = valgo.Is(OmitBoolean(unsetVal).Passing(func(v omit.Val[bool]) bool {
+		val, ok := v.Get()
+		return ok && val == true
 	}))
 	assert.False(t, v.Valid())
 	assert.NotEmpty(t, v.Errors())

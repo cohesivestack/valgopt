@@ -146,8 +146,9 @@ func TestValidatorNullComparablePassingValid(t *testing.T) {
 
 	valTen := null.Val[int]{}
 	valTen.Set(10)
-	v = valgo.Is(NullComparable(valTen).Passing(func(val int) bool {
-		return val == 10
+	v = valgo.Is(NullComparable(valTen).Passing(func(v null.Val[int]) bool {
+		val, ok := v.Get()
+		return ok && val == 10
 	}))
 	assert.True(t, v.Valid())
 	assert.Empty(t, v.Errors())
@@ -158,8 +159,9 @@ func TestValidatorNullComparablePassingInvalid(t *testing.T) {
 
 	valTen := null.Val[int]{}
 	valTen.Set(10)
-	v = valgo.Is(NullComparable(valTen).Passing(func(val int) bool {
-		return val == 9
+	v = valgo.Is(NullComparable(valTen).Passing(func(v null.Val[int]) bool {
+		val, ok := v.Get()
+		return ok && val == 9
 	}))
 	assert.False(t, v.Valid())
 	assert.Equal(t,
@@ -168,8 +170,9 @@ func TestValidatorNullComparablePassingInvalid(t *testing.T) {
 
 	// Test null value
 	nullVal := null.Val[int]{}
-	v = valgo.Is(NullComparable(nullVal).Passing(func(val int) bool {
-		return val == 10
+	v = valgo.Is(NullComparable(nullVal).Passing(func(v null.Val[int]) bool {
+		val, ok := v.Get()
+		return ok && val == 10
 	}))
 	assert.False(t, v.Valid())
 	assert.NotEmpty(t, v.Errors())
@@ -184,8 +187,9 @@ func TestValidatorNullComparablePassingWithCustomType(t *testing.T) {
 	val1.Set(status)
 
 	// Test valid status
-	v = valgo.Is(NullComparable(val1).Passing(func(s Status) bool {
-		return s == "running" || s == "paused"
+	v = valgo.Is(NullComparable(val1).Passing(func(v null.Val[Status]) bool {
+		s, ok := v.Get()
+		return ok && (s == "running" || s == "paused")
 	}))
 	assert.True(t, v.Valid())
 	assert.Empty(t, v.Errors())
@@ -194,8 +198,9 @@ func TestValidatorNullComparablePassingWithCustomType(t *testing.T) {
 	status = Status("stopped")
 	val2 := null.Val[Status]{}
 	val2.Set(status)
-	v = valgo.Is(NullComparable(val2).Passing(func(s Status) bool {
-		return s == "running" || s == "paused"
+	v = valgo.Is(NullComparable(val2).Passing(func(v null.Val[Status]) bool {
+		s, ok := v.Get()
+		return ok && (s == "running" || s == "paused")
 	}))
 	assert.False(t, v.Valid())
 	assert.Equal(t,
@@ -217,8 +222,9 @@ func TestValidatorNullComparablePassingWithStruct(t *testing.T) {
 	val1.Set(user)
 
 	// Test valid user
-	v = valgo.Is(NullComparable(val1).Passing(func(u User) bool {
-		return u.Age >= 18 && u.Email != ""
+	v = valgo.Is(NullComparable(val1).Passing(func(v null.Val[User]) bool {
+		u, ok := v.Get()
+		return ok && u.Age >= 18 && u.Email != ""
 	}))
 	assert.True(t, v.Valid())
 	assert.Empty(t, v.Errors())
@@ -227,8 +233,9 @@ func TestValidatorNullComparablePassingWithStruct(t *testing.T) {
 	user = User{Name: "John", Age: 17, Email: ""}
 	val2 := null.Val[User]{}
 	val2.Set(user)
-	v = valgo.Is(NullComparable(val2).Passing(func(u User) bool {
-		return u.Age >= 18 && u.Email != ""
+	v = valgo.Is(NullComparable(val2).Passing(func(v null.Val[User]) bool {
+		u, ok := v.Get()
+		return ok && u.Age >= 18 && u.Email != ""
 	}))
 	assert.False(t, v.Valid())
 	assert.Equal(t,
