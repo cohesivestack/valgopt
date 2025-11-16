@@ -282,11 +282,10 @@ func (validator *ValidatorOmitFloat[T]) Negative(template ...string) *ValidatorO
 //	Is(v.OmitFloat32(quantity).Passing((v float32) bool {
 //		return v == getAllowedQuantity()
 //	})
-func (validator *ValidatorOmitFloat[T]) Passing(function func(v T) bool, template ...string) *ValidatorOmitFloat[T] {
+func (validator *ValidatorOmitFloat[T]) Passing(function func(v omit.Val[T]) bool, template ...string) *ValidatorOmitFloat[T] {
 	validator.context.AddWithValue(
 		func() bool {
-			_value, isSet := validator.context.Value().(omit.Val[T]).Get()
-			return isSet && function(_value)
+			return function(validator.context.Value().(omit.Val[T]))
 		},
 		valgo.ErrorKeyPassing, validator.context.Value(), template...)
 

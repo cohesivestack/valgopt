@@ -329,11 +329,10 @@ func (validator *ValidatorOmitNullInt[T]) Negative(template ...string) *Validato
 //	Is(v.OmitNullInt(quantity).Passing((v int) bool {
 //		return v == getAllowedQuantity()
 //	})
-func (validator *ValidatorOmitNullInt[T]) Passing(function func(v T) bool, template ...string) *ValidatorOmitNullInt[T] {
+func (validator *ValidatorOmitNullInt[T]) Passing(function func(v omitnull.Val[T]) bool, template ...string) *ValidatorOmitNullInt[T] {
 	validator.context.AddWithValue(
 		func() bool {
-			_value, isValue := validator.context.Value().(omitnull.Val[T]).Get()
-			return isValue && function(_value)
+			return function(validator.context.Value().(omitnull.Val[T]))
 		},
 		valgo.ErrorKeyPassing, validator.context.Value(), template...)
 

@@ -215,11 +215,10 @@ func (validator *ValidatorNullString[T]) Blank(template ...string) *ValidatorNul
 //	Is(v.NullString(status).Passing((v string) bool {
 //		return v == getNewStatus()
 //	})
-func (validator *ValidatorNullString[T]) Passing(function func(v0 T) bool, template ...string) *ValidatorNullString[T] {
+func (validator *ValidatorNullString[T]) Passing(function func(v null.Val[T]) bool, template ...string) *ValidatorNullString[T] {
 	validator.context.AddWithValue(
 		func() bool {
-			_value, isNotNull := validator.context.Value().(null.Val[T]).Get()
-			return isNotNull && function(_value)
+			return function(validator.context.Value().(null.Val[T]))
 		},
 		valgo.ErrorKeyPassing, validator.context.Value(), template...)
 

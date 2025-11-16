@@ -172,11 +172,10 @@ func (validator *ValidatorOmitNullBoolean[T]) Nil(template ...string) *Validator
 //	Is(v.OmitNullBoolean(activated).Passing((v bool) bool {
 //		return v == someBoolFunction()
 //	})
-func (validator *ValidatorOmitNullBoolean[T]) Passing(function func(v T) bool, template ...string) *ValidatorOmitNullBoolean[T] {
+func (validator *ValidatorOmitNullBoolean[T]) Passing(function func(v omitnull.Val[T]) bool, template ...string) *ValidatorOmitNullBoolean[T] {
 	validator.context.AddWithValue(
 		func() bool {
-			_value, isValue := validator.context.Value().(omitnull.Val[T]).Get()
-			return isValue && function(_value)
+			return function(validator.context.Value().(omitnull.Val[T]))
 		},
 		valgo.ErrorKeyPassing, validator.context.Value(), template...)
 

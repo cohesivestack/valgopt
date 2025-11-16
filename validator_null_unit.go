@@ -304,11 +304,10 @@ func (validator *ValidatorNullUint[T]) Positive(template ...string) *ValidatorNu
 //	Is(v.NullUint(quantity).Passing((v uint) bool {
 //		return v == getAllowedQuantity()
 //	})
-func (validator *ValidatorNullUint[T]) Passing(function func(v T) bool, template ...string) *ValidatorNullUint[T] {
+func (validator *ValidatorNullUint[T]) Passing(function func(v null.Val[T]) bool, template ...string) *ValidatorNullUint[T] {
 	validator.context.AddWithValue(
 		func() bool {
-			_value, isNotNull := validator.context.Value().(null.Val[T]).Get()
-			return isNotNull && function(_value)
+			return function(validator.context.Value().(null.Val[T]))
 		},
 		valgo.ErrorKeyPassing, validator.context.Value(), template...)
 

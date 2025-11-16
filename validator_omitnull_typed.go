@@ -85,15 +85,10 @@ func (validator *ValidatorOmitNullTyped[T]) Or() *ValidatorOmitNullTyped[T] {
 //	    return s == "running" || s == "paused"
 //	  }),
 //	).Valid()
-func (validator *ValidatorOmitNullTyped[T]) Passing(function func(v T) bool, template ...string) *ValidatorOmitNullTyped[T] {
+func (validator *ValidatorOmitNullTyped[T]) Passing(function func(v omitnull.Val[T]) bool, template ...string) *ValidatorOmitNullTyped[T] {
 	validator.context.AddWithValue(
 		func() bool {
-			_value, isValue := validator.context.Value().(omitnull.Val[T]).Get()
-			if !isValue {
-				return false
-			}
-			// Value is stored as interface{} inside the context; assert back to T.
-			return function(_value)
+			return function(validator.context.Value().(omitnull.Val[T]))
 		},
 		valgo.ErrorKeyPassing, validator.context.Value(), template...)
 

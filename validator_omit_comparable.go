@@ -101,11 +101,10 @@ func (validator *ValidatorOmitComparable[T]) EqualTo(value T, template ...string
 //	    return s == "running" || s == "paused"
 //	  }),
 //	).Valid()
-func (validator *ValidatorOmitComparable[T]) Passing(function func(v T) bool, template ...string) *ValidatorOmitComparable[T] {
+func (validator *ValidatorOmitComparable[T]) Passing(function func(v omit.Val[T]) bool, template ...string) *ValidatorOmitComparable[T] {
 	validator.context.AddWithValue(
 		func() bool {
-			_value, isSet := validator.context.Value().(omit.Val[T]).Get()
-			return isSet && function(_value)
+			return function(validator.context.Value().(omit.Val[T]))
 		},
 		valgo.ErrorKeyPassing, validator.context.Value(), template...)
 

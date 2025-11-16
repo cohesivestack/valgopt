@@ -244,11 +244,10 @@ func (validator *ValidatorNullTime) ZeroOrNil(template ...string) *ValidatorNull
 //	Is(v.NullTime(checkTime).Passing(func(t time.Time) bool {
 //	    return t.Year() == 2023
 //	})).Valid()
-func (validator *ValidatorNullTime) Passing(function func(v0 time.Time) bool, template ...string) *ValidatorNullTime {
+func (validator *ValidatorNullTime) Passing(function func(v0 null.Val[time.Time]) bool, template ...string) *ValidatorNullTime {
 	validator.context.AddWithValue(
 		func() bool {
-			_value, isNotNull := validator.context.Value().(null.Val[time.Time]).Get()
-			return isNotNull && function(_value)
+			return function(validator.context.Value().(null.Val[time.Time]))
 		},
 		valgo.ErrorKeyPassing, validator.context.Value(), template...)
 

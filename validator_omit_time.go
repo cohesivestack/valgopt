@@ -255,11 +255,10 @@ func (validator *ValidatorOmitTime) Zero(template ...string) *ValidatorOmitTime 
 //	Is(v.OmitTime(checkTime).Passing(func(t time.Time) bool {
 //	    return t.Year() == 2023
 //	})).Valid()
-func (validator *ValidatorOmitTime) Passing(function func(v0 time.Time) bool, template ...string) *ValidatorOmitTime {
+func (validator *ValidatorOmitTime) Passing(function func(v omit.Val[time.Time]) bool, template ...string) *ValidatorOmitTime {
 	validator.context.AddWithValue(
 		func() bool {
-			_value, isSet := validator.context.Value().(omit.Val[time.Time]).Get()
-			return isSet && function(_value)
+			return function(validator.context.Value().(omit.Val[time.Time]))
 		},
 		valgo.ErrorKeyPassing, validator.context.Value(), template...)
 

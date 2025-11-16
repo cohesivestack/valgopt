@@ -103,14 +103,10 @@ func (validator *ValidatorOmitNullAny) EqualTo(value any, template ...string) *V
 //	Is(v.OmitNullAny(status).Passing((v any) bool {
 //		return v == getNewStatus()
 //	})
-func (validator *ValidatorOmitNullAny) Passing(function func(v any) bool, template ...string) *ValidatorOmitNullAny {
+func (validator *ValidatorOmitNullAny) Passing(function func(v omitnull.Val[any]) bool, template ...string) *ValidatorOmitNullAny {
 	validator.context.AddWithValue(
 		func() bool {
-			_value, isValue := validator.context.Value().(omitnull.Val[any]).Get()
-			if !isValue {
-				return false
-			}
-			return function(_value)
+			return function(validator.context.Value().(omitnull.Val[any]))
 		},
 		valgo.ErrorKeyPassing, validator.context.Value(), template...)
 

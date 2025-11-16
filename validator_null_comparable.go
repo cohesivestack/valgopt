@@ -101,11 +101,10 @@ func (validator *ValidatorNullComparable[T]) EqualTo(value T, template ...string
 //	    return s == "running" || s == "paused"
 //	  }),
 //	).Valid()
-func (validator *ValidatorNullComparable[T]) Passing(function func(v T) bool, template ...string) *ValidatorNullComparable[T] {
+func (validator *ValidatorNullComparable[T]) Passing(function func(v null.Val[T]) bool, template ...string) *ValidatorNullComparable[T] {
 	validator.context.AddWithValue(
 		func() bool {
-			_value, isNotNull := validator.context.Value().(null.Val[T]).Get()
-			return isNotNull && function(_value)
+			return function(validator.context.Value().(null.Val[T]))
 		},
 		valgo.ErrorKeyPassing, validator.context.Value(), template...)
 

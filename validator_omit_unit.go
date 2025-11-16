@@ -321,11 +321,10 @@ func (validator *ValidatorOmitUint[T]) Positive(template ...string) *ValidatorOm
 //	Is(v.OmitUint(quantity).Passing((v uint) bool {
 //		return v == getAllowedQuantity()
 //	})
-func (validator *ValidatorOmitUint[T]) Passing(function func(v T) bool, template ...string) *ValidatorOmitUint[T] {
+func (validator *ValidatorOmitUint[T]) Passing(function func(v omit.Val[T]) bool, template ...string) *ValidatorOmitUint[T] {
 	validator.context.AddWithValue(
 		func() bool {
-			_value, isSet := validator.context.Value().(omit.Val[T]).Get()
-			return isSet && function(_value)
+			return function(validator.context.Value().(omit.Val[T]))
 		},
 		valgo.ErrorKeyPassing, validator.context.Value(), template...)
 
