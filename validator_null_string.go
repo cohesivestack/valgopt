@@ -488,6 +488,28 @@ func (validator *ValidatorNullString[T]) EmptyOrNil(template ...string) *Validat
 	return validator
 }
 
+// Validate if a nullable string value is blank or null. The validation passes
+// if the value is null or blank.
+//
+// For example:
+//
+//	status := null.Val[string]{}
+//	status.Set("")
+//	Is(v.NullString(status).BlankOrNil())
+//
+//	nullStatus := null.Val[string]{}
+//	Is(v.NullString(nullStatus).BlankOrNil())
+func (validator *ValidatorNullString[T]) BlankOrNil(template ...string) *ValidatorNullString[T] {
+	validator.context.AddWithValue(
+		func() bool {
+			_value, isNotNull := validator.context.Value().(null.Val[T]).Get()
+			return !isNotNull || isStringBlank(_value)
+		},
+		valgo.ErrorKeyBlank, validator.context.Value(), template...)
+
+	return validator
+}
+
 // Validate if a nullable string value is null. The validation only passes
 // if the value is null.
 //

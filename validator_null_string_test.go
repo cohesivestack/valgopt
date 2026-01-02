@@ -494,6 +494,57 @@ func TestValidatorNullStringBlankInvalid(t *testing.T) {
 	assert.NotEmpty(t, v.Errors())
 }
 
+func TestValidatorNullStringBlankOrNilValid(t *testing.T) {
+	var v *valgo.Validation
+
+	val1 := null.Val[string]{}
+	val1.Set("")
+	v = valgo.Is(NullString(val1).BlankOrNil())
+	assert.True(t, v.Valid())
+	assert.Empty(t, v.Errors())
+
+	val2 := null.Val[string]{}
+	val2.Set(" ")
+	v = valgo.Is(NullString(val2).BlankOrNil())
+	assert.True(t, v.Valid())
+	assert.Empty(t, v.Errors())
+
+	nullVal := null.Val[string]{}
+	v = valgo.Is(NullString(nullVal).BlankOrNil())
+	assert.True(t, v.Valid())
+	assert.Empty(t, v.Errors())
+
+	// Custom Type
+	type MyString string
+	myVal := null.Val[MyString]{}
+	myVal.Set(MyString(" "))
+	v = valgo.Is(NullString(myVal).BlankOrNil())
+	assert.True(t, v.Valid())
+	assert.Empty(t, v.Errors())
+}
+
+func TestValidatorNullStringBlankOrNilInvalid(t *testing.T) {
+	var v *valgo.Validation
+
+	val := null.Val[string]{}
+	val.Set("a")
+	v = valgo.Is(NullString(val).BlankOrNil())
+	assert.False(t, v.Valid())
+	assert.Equal(t,
+		"Value 0 must be blank",
+		v.Errors()["value_0"].Messages()[0])
+
+	// Custom Type
+	type MyString string
+	myVal := null.Val[MyString]{}
+	myVal.Set(MyString("a"))
+	v = valgo.Is(NullString(myVal).BlankOrNil())
+	assert.False(t, v.Valid())
+	assert.Equal(t,
+		"Value 0 must be blank",
+		v.Errors()["value_0"].Messages()[0])
+}
+
 func TestValidatorNullStringPassingValid(t *testing.T) {
 	var v *valgo.Validation
 
