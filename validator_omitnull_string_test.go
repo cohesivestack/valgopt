@@ -1232,6 +1232,63 @@ func TestValidatorOmitNullStringEmptyOrNilInvalid(t *testing.T) {
 		v.Errors()["value_0"].Messages()[0])
 }
 
+func TestValidatorOmitNullStringBlankOrNilValid(t *testing.T) {
+	var v *valgo.Validation
+
+	val1 := omitnull.Val[string]{}
+	val1.Set("")
+	v = valgo.Is(OmitNullString(val1).BlankOrNil())
+	assert.True(t, v.Valid())
+	assert.Empty(t, v.Errors())
+
+	val2 := omitnull.Val[string]{}
+	val2.Set(" ")
+	v = valgo.Is(OmitNullString(val2).BlankOrNil())
+	assert.True(t, v.Valid())
+	assert.Empty(t, v.Errors())
+
+	nullVal := omitnull.Val[string]{}
+	nullVal.Null()
+	v = valgo.Is(OmitNullString(nullVal).BlankOrNil())
+	assert.True(t, v.Valid())
+	assert.Empty(t, v.Errors())
+
+	// Custom Type
+	type MyString string
+	myVal := omitnull.Val[MyString]{}
+	myVal.Set(MyString(" "))
+	v = valgo.Is(OmitNullString(myVal).BlankOrNil())
+	assert.True(t, v.Valid())
+	assert.Empty(t, v.Errors())
+}
+
+func TestValidatorOmitNullStringBlankOrNilInvalid(t *testing.T) {
+	var v *valgo.Validation
+
+	val := omitnull.Val[string]{}
+	val.Set("a")
+	v = valgo.Is(OmitNullString(val).BlankOrNil())
+	assert.False(t, v.Valid())
+	assert.Equal(t,
+		"Value 0 must be blank",
+		v.Errors()["value_0"].Messages()[0])
+
+	unsetVal := omitnull.Val[string]{}
+	v = valgo.Is(OmitNullString(unsetVal).BlankOrNil())
+	assert.False(t, v.Valid())
+	assert.NotEmpty(t, v.Errors())
+
+	// Custom Type
+	type MyString string
+	myVal := omitnull.Val[MyString]{}
+	myVal.Set(MyString("a"))
+	v = valgo.Is(OmitNullString(myVal).BlankOrNil())
+	assert.False(t, v.Valid())
+	assert.Equal(t,
+		"Value 0 must be blank",
+		v.Errors()["value_0"].Messages()[0])
+}
+
 func TestValidatorOmitNullStringNilIsValid(t *testing.T) {
 	var v *valgo.Validation
 

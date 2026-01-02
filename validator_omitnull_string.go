@@ -514,6 +514,37 @@ func (validator *ValidatorOmitNullString[T]) EmptyOrNil(template ...string) *Val
 	return validator
 }
 
+// Validate if an optional and nullable string value is blank or null. The validation passes
+// if the value is null or (set and not null and blank).
+//
+// For example:
+//
+//	status := omitnull.Val[string]{}
+//	status.Set("")
+//	Is(v.OmitNullString(status).BlankOrNil())
+//
+//	status2 := omitnull.Val[string]{}
+//	status2.Set(" ")
+//	Is(v.OmitNullString(status2).BlankOrNil())
+//
+//	nullStatus := omitnull.Val[string]{}
+//	nullStatus.Null()
+//	Is(v.OmitNullString(nullStatus).BlankOrNil())
+func (validator *ValidatorOmitNullString[T]) BlankOrNil(template ...string) *ValidatorOmitNullString[T] {
+	validator.context.AddWithValue(
+		func() bool {
+			val := validator.context.Value().(omitnull.Val[T])
+			if val.IsNull() {
+				return true
+			}
+			_value, isValue := val.Get()
+			return isValue && isStringBlank(_value)
+		},
+		valgo.ErrorKeyBlank, validator.context.Value(), template...)
+
+	return validator
+}
+
 // Validate if an optional and nullable string value is null. The validation only passes
 // if the value is null.
 //
