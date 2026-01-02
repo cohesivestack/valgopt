@@ -4,7 +4,7 @@ go 1.24.0
 
 require (
 	github.com/aarondl/opt v0.0.0-20250607033636-982744e1bd65
-	github.com/cohesivestack/valgo v0.7.0
+	github.com/cohesivestack/valgo v0.7.2-0.20260102095438-04628402c144
 )
 
 require (
