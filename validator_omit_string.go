@@ -288,6 +288,62 @@ func (validator *ValidatorOmitString[T]) Blank(template ...string) *ValidatorOmi
 	return validator
 }
 
+// Validate if an optional string value is empty or unset. The validation passes
+// if the value is unset or (set and empty).
+//
+// For example:
+//
+//	status := omit.Val[string]{}
+//	status.Set("")
+//	Is(v.OmitString(status).EmptyOrUnset())
+//
+//	unsetStatus := omit.Val[string]{}
+//	Is(v.OmitString(unsetStatus).EmptyOrUnset())
+func (validator *ValidatorOmitString[T]) EmptyOrUnset(template ...string) *ValidatorOmitString[T] {
+	validator.context.AddWithValue(
+		func() bool {
+			val := validator.context.Value().(omit.Val[T])
+			if val.IsUnset() {
+				return true
+			}
+			_value, isSet := val.Get()
+			return isSet && len(_value) == 0
+		},
+		valgo.ErrorKeyEmpty, validator.context.Value(), template...)
+
+	return validator
+}
+
+// Validate if an optional string value is blank or unset. The validation passes
+// if the value is unset or (set and blank).
+//
+// For example:
+//
+//	status := omit.Val[string]{}
+//	status.Set("")
+//	Is(v.OmitString(status).BlankOrUnset())
+//
+//	status2 := omit.Val[string]{}
+//	status2.Set(" ")
+//	Is(v.OmitString(status2).BlankOrUnset())
+//
+//	unsetStatus := omit.Val[string]{}
+//	Is(v.OmitString(unsetStatus).BlankOrUnset())
+func (validator *ValidatorOmitString[T]) BlankOrUnset(template ...string) *ValidatorOmitString[T] {
+	validator.context.AddWithValue(
+		func() bool {
+			val := validator.context.Value().(omit.Val[T])
+			if val.IsUnset() {
+				return true
+			}
+			_value, isSet := val.Get()
+			return isSet && isStringBlank(_value)
+		},
+		valgo.ErrorKeyBlank, validator.context.Value(), template...)
+
+	return validator
+}
+
 // Validate if an optional string value passes a custom function. The validation
 // only passes if the value is set and the custom function returns true.
 // For example:
