@@ -585,6 +585,70 @@ func (validator *ValidatorOmitNullString[T]) BlankOrNil(template ...string) *Val
 	return validator
 }
 
+// Validate if an optional and nullable string value is empty or null or unset. The validation passes
+// if the value is unset or null or (set and not null and empty).
+//
+// For example:
+//
+//	status := omitnull.Val[string]{}
+//	status.Set("")
+//	Is(v.OmitNullString(status).EmptyOrNilOrUnset())
+//
+//	nullStatus := omitnull.Val[string]{}
+//	nullStatus.Null()
+//	Is(v.OmitNullString(nullStatus).EmptyOrNilOrUnset())
+//
+//	unsetStatus := omitnull.Val[string]{}
+//	Is(v.OmitNullString(unsetStatus).EmptyOrNilOrUnset())
+func (validator *ValidatorOmitNullString[T]) EmptyOrNilOrUnset(template ...string) *ValidatorOmitNullString[T] {
+	validator.context.AddWithValue(
+		func() bool {
+			val := validator.context.Value().(omitnull.Val[T])
+			if val.IsUnset() || val.IsNull() {
+				return true
+			}
+			_value, isValue := val.Get()
+			return isValue && len(_value) == 0
+		},
+		valgo.ErrorKeyEmpty, validator.context.Value(), template...)
+
+	return validator
+}
+
+// Validate if an optional and nullable string value is blank or null or unset. The validation passes
+// if the value is unset or null or (set and not null and blank).
+//
+// For example:
+//
+//	status := omitnull.Val[string]{}
+//	status.Set("")
+//	Is(v.OmitNullString(status).BlankOrNilOrUnset())
+//
+//	status2 := omitnull.Val[string]{}
+//	status2.Set(" ")
+//	Is(v.OmitNullString(status2).BlankOrNilOrUnset())
+//
+//	nullStatus := omitnull.Val[string]{}
+//	nullStatus.Null()
+//	Is(v.OmitNullString(nullStatus).BlankOrNilOrUnset())
+//
+//	unsetStatus := omitnull.Val[string]{}
+//	Is(v.OmitNullString(unsetStatus).BlankOrNilOrUnset())
+func (validator *ValidatorOmitNullString[T]) BlankOrNilOrUnset(template ...string) *ValidatorOmitNullString[T] {
+	validator.context.AddWithValue(
+		func() bool {
+			val := validator.context.Value().(omitnull.Val[T])
+			if val.IsUnset() || val.IsNull() {
+				return true
+			}
+			_value, isValue := val.Get()
+			return isValue && isStringBlank(_value)
+		},
+		valgo.ErrorKeyBlank, validator.context.Value(), template...)
+
+	return validator
+}
+
 // Validate if an optional and nullable string value is null. The validation only passes
 // if the value is null.
 //
