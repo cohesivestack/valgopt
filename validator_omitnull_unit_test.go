@@ -741,6 +741,51 @@ func TestValidatorOmitNullUintNilIsInvalid(t *testing.T) {
 		v.Errors()["value_0"].Messages()[0])
 }
 
+func TestValidatorOmitNullUintNilOrUnsetValid(t *testing.T) {
+	var v *valgo.Validation
+
+	nullVal := omitnull.Val[uint]{}
+	nullVal.Null()
+	v = valgo.Is(OmitNullUint(nullVal).NilOrUnset())
+	assert.True(t, v.Valid())
+	assert.Empty(t, v.Errors())
+
+	unsetVal := omitnull.Val[uint]{}
+	v = valgo.Is(OmitNullUint(unsetVal).NilOrUnset())
+	assert.True(t, v.Valid())
+	assert.Empty(t, v.Errors())
+
+	// Custom Type
+	type MyUint uint
+	nullMyVal := omitnull.Val[MyUint]{}
+	nullMyVal.Null()
+	v = valgo.Is(OmitNullUint(nullMyVal).NilOrUnset())
+	assert.True(t, v.Valid())
+	assert.Empty(t, v.Errors())
+}
+
+func TestValidatorOmitNullUintNilOrUnsetInvalid(t *testing.T) {
+	var v *valgo.Validation
+
+	val := omitnull.Val[uint]{}
+	val.Set(1)
+	v = valgo.Is(OmitNullUint(val).NilOrUnset())
+	assert.False(t, v.Valid())
+	assert.Equal(t,
+		"Value 0 must be nil",
+		v.Errors()["value_0"].Messages()[0])
+
+	// Custom Type
+	type MyUint uint
+	myVal := omitnull.Val[MyUint]{}
+	myVal.Set(MyUint(1))
+	v = valgo.Is(OmitNullUint(myVal).NilOrUnset())
+	assert.False(t, v.Valid())
+	assert.Equal(t,
+		"Value 0 must be nil",
+		v.Errors()["value_0"].Messages()[0])
+}
+
 func TestValidatorOmitNullUintOrOperatorWithIs(t *testing.T) {
 	var v *valgo.Validation
 

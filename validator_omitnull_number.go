@@ -353,3 +353,25 @@ func (validator *ValidatorOmitNullNumber[T]) Nil(template ...string) *ValidatorO
 
 	return validator
 }
+
+// Validate if an optional and nullable number value is null or unset. The validation passes
+// if the value is null or unset.
+//
+// For example:
+//
+//	nullValue := omitnull.Val[float64]{}
+//	nullValue.Null()
+//	Is(v.OmitNullNumber(nullValue).NilOrUnset())
+//
+//	unsetValue := omitnull.Val[float64]{}
+//	Is(v.OmitNullNumber(unsetValue).NilOrUnset())
+func (validator *ValidatorOmitNullNumber[T]) NilOrUnset(template ...string) *ValidatorOmitNullNumber[T] {
+	validator.context.AddWithValue(
+		func() bool {
+			val := validator.context.Value().(omitnull.Val[T])
+			return val.IsNull() || val.IsUnset()
+		},
+		valgo.ErrorKeyNil, validator.context.Value(), template...)
+
+	return validator
+}

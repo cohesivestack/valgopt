@@ -361,3 +361,25 @@ func (validator *ValidatorOmitNullTime) Nil(template ...string) *ValidatorOmitNu
 
 	return validator
 }
+
+// Validate if an optional and nullable time value is null or unset. The validation passes
+// if the value is null or unset.
+//
+// For example:
+//
+//	nullTime := omitnull.Val[time.Time]{}
+//	nullTime.Null()
+//	Is(v.OmitNullTime(nullTime).NilOrUnset())
+//
+//	unsetTime := omitnull.Val[time.Time]{}
+//	Is(v.OmitNullTime(unsetTime).NilOrUnset())
+func (validator *ValidatorOmitNullTime) NilOrUnset(template ...string) *ValidatorOmitNullTime {
+	validator.context.AddWithValue(
+		func() bool {
+			val := validator.context.Value().(omitnull.Val[time.Time])
+			return val.IsNull() || val.IsUnset()
+		},
+		valgo.ErrorKeyNil, validator.context.Value(), template...)
+
+	return validator
+}

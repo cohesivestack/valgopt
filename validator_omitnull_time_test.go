@@ -482,6 +482,33 @@ func TestValidatorOmitNullTimeNilIsInvalid(t *testing.T) {
 	assert.NotEmpty(t, v.Errors())
 }
 
+func TestValidatorOmitNullTimeNilOrUnsetValid(t *testing.T) {
+	var v *valgo.Validation
+
+	nullVal := omitnull.Val[time.Time]{}
+	nullVal.Null()
+	v = valgo.Is(OmitNullTime(nullVal).NilOrUnset())
+	assert.True(t, v.Valid())
+	assert.Empty(t, v.Errors())
+
+	unsetVal := omitnull.Val[time.Time]{}
+	v = valgo.Is(OmitNullTime(unsetVal).NilOrUnset())
+	assert.True(t, v.Valid())
+	assert.Empty(t, v.Errors())
+}
+
+func TestValidatorOmitNullTimeNilOrUnsetInvalid(t *testing.T) {
+	var v *valgo.Validation
+
+	val := omitnull.Val[time.Time]{}
+	val.Set(time.Now())
+	v = valgo.Is(OmitNullTime(val).NilOrUnset())
+	assert.False(t, v.Valid())
+	assert.Equal(t,
+		"Value 0 must be nil",
+		v.Errors()["value_0"].Messages()[0])
+}
+
 func TestValidatorOmitNullTimeOrOperatorWithIs(t *testing.T) {
 	var v *valgo.Validation
 

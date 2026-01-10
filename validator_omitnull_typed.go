@@ -180,6 +180,28 @@ func (validator *ValidatorOmitNullTyped[T]) Nil(template ...string) *ValidatorOm
 	return validator
 }
 
+// Validate if an optional and nullable value is null or unset. The validation passes
+// if the value is null or unset.
+//
+// For example:
+//
+//	nullValue := omitnull.Val[string]{}
+//	nullValue.Null()
+//	Is(v.OmitNullTyped(nullValue).NilOrUnset())
+//
+//	unsetValue := omitnull.Val[string]{}
+//	Is(v.OmitNullTyped(unsetValue).NilOrUnset())
+func (validator *ValidatorOmitNullTyped[T]) NilOrUnset(template ...string) *ValidatorOmitNullTyped[T] {
+	validator.context.AddWithValue(
+		func() bool {
+			val := validator.context.Value().(omitnull.Val[T])
+			return val.IsNull() || val.IsUnset()
+		},
+		valgo.ErrorKeyNil, validator.context.Value(), template...)
+
+	return validator
+}
+
 // Validate if an optional and nullable value is equal to another. This function
 // uses reflection to compare values, which works for all types including
 // incomparable types. The validation only passes if the value is set and not null

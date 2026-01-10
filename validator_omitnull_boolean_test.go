@@ -430,6 +430,51 @@ func TestValidatorOmitNullBooleanNilIsInvalid(t *testing.T) {
 		v.Errors()["value_0"].Messages()[0])
 }
 
+func TestValidatorOmitNullBooleanNilOrUnsetValid(t *testing.T) {
+	var v *valgo.Validation
+
+	nullVal := omitnull.Val[bool]{}
+	nullVal.Null()
+	v = valgo.Is(OmitNullBoolean(nullVal).NilOrUnset())
+	assert.True(t, v.Valid())
+	assert.Empty(t, v.Errors())
+
+	unsetVal := omitnull.Val[bool]{}
+	v = valgo.Is(OmitNullBoolean(unsetVal).NilOrUnset())
+	assert.True(t, v.Valid())
+	assert.Empty(t, v.Errors())
+
+	// Custom Type
+	type MyBool bool
+	nullMyVal := omitnull.Val[MyBool]{}
+	nullMyVal.Null()
+	v = valgo.Is(OmitNullBoolean(nullMyVal).NilOrUnset())
+	assert.True(t, v.Valid())
+	assert.Empty(t, v.Errors())
+}
+
+func TestValidatorOmitNullBooleanNilOrUnsetInvalid(t *testing.T) {
+	var v *valgo.Validation
+
+	val := omitnull.Val[bool]{}
+	val.Set(true)
+	v = valgo.Is(OmitNullBoolean(val).NilOrUnset())
+	assert.False(t, v.Valid())
+	assert.Equal(t,
+		"Value 0 must be nil",
+		v.Errors()["value_0"].Messages()[0])
+
+	// Custom Type
+	type MyBool bool
+	myVal := omitnull.Val[MyBool]{}
+	myVal.Set(MyBool(true))
+	v = valgo.Is(OmitNullBoolean(myVal).NilOrUnset())
+	assert.False(t, v.Valid())
+	assert.Equal(t,
+		"Value 0 must be nil",
+		v.Errors()["value_0"].Messages()[0])
+}
+
 func TestValidatorOmitNullBooleanOrOperatorWithIs(t *testing.T) {
 	var v *valgo.Validation
 

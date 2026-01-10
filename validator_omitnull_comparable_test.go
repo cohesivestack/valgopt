@@ -156,6 +156,51 @@ func TestValidatorOmitNullComparableNilInvalid(t *testing.T) {
 	assert.NotEmpty(t, v.Errors())
 }
 
+func TestValidatorOmitNullComparableNilOrUnsetValid(t *testing.T) {
+	var v *valgo.Validation
+
+	nullVal := omitnull.Val[int]{}
+	nullVal.Null()
+	v = valgo.Is(OmitNullComparable(nullVal).NilOrUnset())
+	assert.True(t, v.Valid())
+	assert.Empty(t, v.Errors())
+
+	unsetVal := omitnull.Val[int]{}
+	v = valgo.Is(OmitNullComparable(unsetVal).NilOrUnset())
+	assert.True(t, v.Valid())
+	assert.Empty(t, v.Errors())
+
+	// Custom Type
+	type Status string
+	nullStatus := omitnull.Val[Status]{}
+	nullStatus.Null()
+	v = valgo.Is(OmitNullComparable(nullStatus).NilOrUnset())
+	assert.True(t, v.Valid())
+	assert.Empty(t, v.Errors())
+}
+
+func TestValidatorOmitNullComparableNilOrUnsetInvalid(t *testing.T) {
+	var v *valgo.Validation
+
+	val1 := omitnull.Val[int]{}
+	val1.Set(0)
+	v = valgo.Is(OmitNullComparable(val1).NilOrUnset())
+	assert.False(t, v.Valid())
+	assert.Equal(t,
+		"Value 0 must be nil",
+		v.Errors()["value_0"].Messages()[0])
+
+	type X struct{}
+	x := X{}
+	val2 := omitnull.Val[X]{}
+	val2.Set(x)
+	v = valgo.Is(OmitNullComparable(val2).NilOrUnset())
+	assert.False(t, v.Valid())
+	assert.Equal(t,
+		"Value 0 must be nil",
+		v.Errors()["value_0"].Messages()[0])
+}
+
 func TestValidatorOmitNullComparablePassingValid(t *testing.T) {
 	var v *valgo.Validation
 

@@ -446,3 +446,25 @@ func (validator *ValidatorOmitNullUint[T]) Nil(template ...string) *ValidatorOmi
 
 	return validator
 }
+
+// Validate if an optional and nullable uint value is null or unset. The validation passes
+// if the value is null or unset.
+//
+// For example:
+//
+//	nullValue := omitnull.Val[uint]{}
+//	nullValue.Null()
+//	Is(v.OmitNullUint(nullValue).NilOrUnset())
+//
+//	unsetValue := omitnull.Val[uint]{}
+//	Is(v.OmitNullUint(unsetValue).NilOrUnset())
+func (validator *ValidatorOmitNullUint[T]) NilOrUnset(template ...string) *ValidatorOmitNullUint[T] {
+	validator.context.AddWithValue(
+		func() bool {
+			val := validator.context.Value().(omitnull.Val[T])
+			return val.IsNull() || val.IsUnset()
+		},
+		valgo.ErrorKeyNil, validator.context.Value(), template...)
+
+	return validator
+}

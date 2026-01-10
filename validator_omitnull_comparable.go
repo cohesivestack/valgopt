@@ -218,3 +218,25 @@ func (validator *ValidatorOmitNullComparable[T]) Nil(template ...string) *Valida
 
 	return validator
 }
+
+// Validate if an optional and nullable comparable value is null or unset. The validation passes
+// if the value is null or unset.
+//
+// For example:
+//
+//	nullValue := omitnull.Val[string]{}
+//	nullValue.Null()
+//	Is(v.OmitNullComparable(nullValue).NilOrUnset())
+//
+//	unsetValue := omitnull.Val[string]{}
+//	Is(v.OmitNullComparable(unsetValue).NilOrUnset())
+func (validator *ValidatorOmitNullComparable[T]) NilOrUnset(template ...string) *ValidatorOmitNullComparable[T] {
+	validator.context.AddWithValue(
+		func() bool {
+			val := validator.context.Value().(omitnull.Val[T])
+			return val.IsNull() || val.IsUnset()
+		},
+		valgo.ErrorKeyNil, validator.context.Value(), template...)
+
+	return validator
+}

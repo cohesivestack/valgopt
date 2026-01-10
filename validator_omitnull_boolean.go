@@ -203,6 +203,28 @@ func (validator *ValidatorOmitNullBoolean[T]) Nil(template ...string) *Validator
 	return validator
 }
 
+// Validate if an optional and nullable boolean value is null or unset. The validation passes
+// if the value is null or unset.
+//
+// For example:
+//
+//	nullStatus := omitnull.Val[bool]{}
+//	nullStatus.Null()
+//	Is(v.OmitNullBoolean(nullStatus).NilOrUnset())
+//
+//	unsetStatus := omitnull.Val[bool]{}
+//	Is(v.OmitNullBoolean(unsetStatus).NilOrUnset())
+func (validator *ValidatorOmitNullBoolean[T]) NilOrUnset(template ...string) *ValidatorOmitNullBoolean[T] {
+	validator.context.AddWithValue(
+		func() bool {
+			val := validator.context.Value().(omitnull.Val[T])
+			return val.IsNull() || val.IsUnset()
+		},
+		valgo.ErrorKeyNil, validator.context.Value(), template...)
+
+	return validator
+}
+
 // Validate if an optional and nullable boolean value passes a custom function. The validation
 // only passes if the value is set and not null and the custom function returns true.
 // For example:
