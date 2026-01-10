@@ -429,6 +429,36 @@ func (validator *ValidatorOmitNullUint[T]) ZeroOrNil(template ...string) *Valida
 	return validator
 }
 
+// Validate if an optional and nullable numeric value is zero or null or unset. The validation passes
+// if the value is unset or null or (set and not null and equal to zero).
+//
+// For example:
+//
+//	quantity := omitnull.Val[uint]{}
+//	quantity.Set(0)
+//	Is(v.OmitNullUint(quantity).ZeroOrNilOrUnset())
+//
+//	nullQuantity := omitnull.Val[uint]{}
+//	nullQuantity.Null()
+//	Is(v.OmitNullUint(nullQuantity).ZeroOrNilOrUnset())
+//
+//	unsetQuantity := omitnull.Val[uint]{}
+//	Is(v.OmitNullUint(unsetQuantity).ZeroOrNilOrUnset())
+func (validator *ValidatorOmitNullUint[T]) ZeroOrNilOrUnset(template ...string) *ValidatorOmitNullUint[T] {
+	validator.context.AddWithValue(
+		func() bool {
+			val := validator.context.Value().(omitnull.Val[T])
+			if val.IsUnset() || val.IsNull() {
+				return true
+			}
+			_value, isValue := val.Get()
+			return isValue && _value == 0
+		},
+		valgo.ErrorKeyZero, validator.context.Value(), template...)
+
+	return validator
+}
+
 // Validate if an optional and nullable numeric value is null. The validation only passes
 // if the value is null.
 //

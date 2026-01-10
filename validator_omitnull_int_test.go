@@ -735,6 +735,57 @@ func TestValidatorOmitNullIntZeroOrNilInvalid(t *testing.T) {
 		v.Errors()["value_0"].Messages()[0])
 }
 
+func TestValidatorOmitNullIntZeroOrNilOrUnsetValid(t *testing.T) {
+	var v *valgo.Validation
+
+	val1 := omitnull.Val[int]{}
+	val1.Set(0)
+	v = valgo.Is(OmitNullInt(val1).ZeroOrNilOrUnset())
+	assert.True(t, v.Valid())
+	assert.Empty(t, v.Errors())
+
+	nullVal := omitnull.Val[int]{}
+	nullVal.Null()
+	v = valgo.Is(OmitNullInt(nullVal).ZeroOrNilOrUnset())
+	assert.True(t, v.Valid())
+	assert.Empty(t, v.Errors())
+
+	unsetVal := omitnull.Val[int]{}
+	v = valgo.Is(OmitNullInt(unsetVal).ZeroOrNilOrUnset())
+	assert.True(t, v.Valid())
+	assert.Empty(t, v.Errors())
+
+	// Custom Type
+	type MyNumber int
+	myVal := omitnull.Val[MyNumber]{}
+	myVal.Set(MyNumber(0))
+	v = valgo.Is(OmitNullInt(myVal).ZeroOrNilOrUnset())
+	assert.True(t, v.Valid())
+	assert.Empty(t, v.Errors())
+}
+
+func TestValidatorOmitNullIntZeroOrNilOrUnsetInvalid(t *testing.T) {
+	var v *valgo.Validation
+
+	val := omitnull.Val[int]{}
+	val.Set(1)
+	v = valgo.Is(OmitNullInt(val).ZeroOrNilOrUnset())
+	assert.False(t, v.Valid())
+	assert.Equal(t,
+		"Value 0 must be zero",
+		v.Errors()["value_0"].Messages()[0])
+
+	// Custom Type
+	type MyNumber int
+	myVal := omitnull.Val[MyNumber]{}
+	myVal.Set(MyNumber(1))
+	v = valgo.Is(OmitNullInt(myVal).ZeroOrNilOrUnset())
+	assert.False(t, v.Valid())
+	assert.Equal(t,
+		"Value 0 must be zero",
+		v.Errors()["value_0"].Messages()[0])
+}
+
 func TestValidatorOmitNullIntNilIsValid(t *testing.T) {
 	var v *valgo.Validation
 
