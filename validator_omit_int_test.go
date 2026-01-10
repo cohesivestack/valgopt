@@ -414,6 +414,51 @@ func TestValidatorOmitIntZeroInvalid(t *testing.T) {
 	assert.NotEmpty(t, v.Errors())
 }
 
+func TestValidatorOmitIntZeroOrUnsetValid(t *testing.T) {
+	var v *valgo.Validation
+
+	val1 := omit.Val[int]{}
+	val1.Set(0)
+	v = valgo.Is(OmitInt(val1).ZeroOrUnset())
+	assert.True(t, v.Valid())
+	assert.Empty(t, v.Errors())
+
+	unsetVal := omit.Val[int]{}
+	v = valgo.Is(OmitInt(unsetVal).ZeroOrUnset())
+	assert.True(t, v.Valid())
+	assert.Empty(t, v.Errors())
+
+	// Custom Type
+	type MyInt int
+	myVal := omit.Val[MyInt]{}
+	myVal.Set(MyInt(0))
+	v = valgo.Is(OmitInt(myVal).ZeroOrUnset())
+	assert.True(t, v.Valid())
+	assert.Empty(t, v.Errors())
+}
+
+func TestValidatorOmitIntZeroOrUnsetInvalid(t *testing.T) {
+	var v *valgo.Validation
+
+	val := omit.Val[int]{}
+	val.Set(1)
+	v = valgo.Is(OmitInt(val).ZeroOrUnset())
+	assert.False(t, v.Valid())
+	assert.Equal(t,
+		"Value 0 must be zero",
+		v.Errors()["value_0"].Messages()[0])
+
+	// Custom Type
+	type MyInt int
+	myVal := omit.Val[MyInt]{}
+	myVal.Set(MyInt(1))
+	v = valgo.Is(OmitInt(myVal).ZeroOrUnset())
+	assert.False(t, v.Valid())
+	assert.Equal(t,
+		"Value 0 must be zero",
+		v.Errors()["value_0"].Messages()[0])
+}
+
 func TestValidatorOmitIntPositiveValid(t *testing.T) {
 	val := omit.Val[int]{}
 	val.Set(1)

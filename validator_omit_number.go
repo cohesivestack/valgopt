@@ -259,6 +259,32 @@ func (validator *ValidatorOmitNumber[T]) Zero(template ...string) *ValidatorOmit
 	return validator
 }
 
+// Validate if an optional numeric value is zero or unset. The validation passes
+// if the value is unset or (set and equal to zero).
+//
+// For example:
+//
+//	quantity := omit.Val[int]{}
+//	quantity.Set(0)
+//	Is(v.OmitNumber(quantity).ZeroOrUnset())
+//
+//	unsetQuantity := omit.Val[int]{}
+//	Is(v.OmitNumber(unsetQuantity).ZeroOrUnset())
+func (validator *ValidatorOmitNumber[T]) ZeroOrUnset(template ...string) *ValidatorOmitNumber[T] {
+	validator.context.AddWithValue(
+		func() bool {
+			val := validator.context.Value().(omit.Val[T])
+			if val.IsUnset() {
+				return true
+			}
+			_value, isSet := val.Get()
+			return isSet && _value == 0
+		},
+		valgo.ErrorKeyZero, validator.context.Value(), template...)
+
+	return validator
+}
+
 // Validate if an optional numeric value is set. The validation only passes
 // if the value is set.
 // For example:

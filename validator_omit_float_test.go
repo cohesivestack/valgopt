@@ -403,6 +403,51 @@ func TestValidatorOmitFloatZeroInvalid(t *testing.T) {
 	assert.NotEmpty(t, v.Errors())
 }
 
+func TestValidatorOmitFloatZeroOrUnsetValid(t *testing.T) {
+	var v *valgo.Validation
+
+	val1 := omit.Val[float32]{}
+	val1.Set(0.0)
+	v = valgo.Is(OmitFloat32(val1).ZeroOrUnset())
+	assert.True(t, v.Valid())
+	assert.Empty(t, v.Errors())
+
+	unsetVal := omit.Val[float32]{}
+	v = valgo.Is(OmitFloat32(unsetVal).ZeroOrUnset())
+	assert.True(t, v.Valid())
+	assert.Empty(t, v.Errors())
+
+	// Custom Type
+	type MyFloat float32
+	myVal := omit.Val[MyFloat]{}
+	myVal.Set(MyFloat(0.0))
+	v = valgo.Is(OmitFloat32(myVal).ZeroOrUnset())
+	assert.True(t, v.Valid())
+	assert.Empty(t, v.Errors())
+}
+
+func TestValidatorOmitFloatZeroOrUnsetInvalid(t *testing.T) {
+	var v *valgo.Validation
+
+	val := omit.Val[float32]{}
+	val.Set(1.0)
+	v = valgo.Is(OmitFloat32(val).ZeroOrUnset())
+	assert.False(t, v.Valid())
+	assert.Equal(t,
+		"Value 0 must be zero",
+		v.Errors()["value_0"].Messages()[0])
+
+	// Custom Type
+	type MyFloat float32
+	myVal := omit.Val[MyFloat]{}
+	myVal.Set(MyFloat(1.0))
+	v = valgo.Is(OmitFloat32(myVal).ZeroOrUnset())
+	assert.False(t, v.Valid())
+	assert.Equal(t,
+		"Value 0 must be zero",
+		v.Errors()["value_0"].Messages()[0])
+}
+
 func TestValidatorOmitFloatPositiveValid(t *testing.T) {
 	val := omit.Val[float32]{}
 	val.Set(1.0)
