@@ -1,9 +1,7 @@
 github.com/aarondl/opt v0.0.0-20250607033636-982744e1bd65 h1:lbdPe4LBNmNDzeQFwNhEc88w90841qv737MI4+aXSYU=
 github.com/aarondl/opt v0.0.0-20250607033636-982744e1bd65/go.mod h1:+xKBXrTAUOvrDXO5PRwIr4E1wciHY3Glgl+6OkCXknU=
-github.com/cohesivestack/valgo v0.7.0 h1:PP14sHEaSMPvbxKinDXII9l1IP+Vd0OZdUgaZLw6zlI=
-github.com/cohesivestack/valgo v0.7.0/go.mod h1:+Ix8/D4rj+Sl4EaDkC9WSFQ1aZPQoptOz/aUDjdLHYo=
-github.com/cohesivestack/valgo v0.7.2-0.20260102095438-04628402c144 h1:aD+XJE1aiJNAUvfgcxzMWaRa8ChJWBkG0n5RI2DmWRc=
-github.com/cohesivestack/valgo v0.7.2-0.20260102095438-04628402c144/go.mod h1:+Ix8/D4rj+Sl4EaDkC9WSFQ1aZPQoptOz/aUDjdLHYo=
+github.com/cohesivestack/valgo v0.8.1 h1:pzv4AUbm1oTM4akqCPwC4w0hN65L+nS67vi1d/bbg1E=
+github.com/cohesivestack/valgo v0.8.1/go.mod h1:3PZhhyWYvdBBZcA9Sxh/4dc8qnHG+t6CkLhYw/hfm7w=
 github.com/davecgh/go-spew v1.1.1 h1:vj9j/u1bqnvCEfJOwUhtlOARqs3+rkHYY13jYWTU97c=
 github.com/davecgh/go-spew v1.1.1/go.mod h1:J7Y8YcW2NihsgmVo/mv3lAwl/skON4iLHjSsI+c5H38=
 github.com/pmezard/go-difflib v1.0.0 h1:4DBwDE0NGyQoBHbLQYPwSUPoCMWR5BEzIk/f1lZbAQM=
@@ -14,6 +12,7 @@ github.com/valyala/bytebufferpool v1.0.0 h1:GqA5TC/0021Y/b9FG4Oi9Mr3q7XYx6Kllzaw
 github.com/valyala/bytebufferpool v1.0.0/go.mod h1:6bBcMArwyJ5K/AmCkWv1jt77kVWyCJ6HpOuEn7z0Csc=
 github.com/valyala/fasttemplate v1.2.2 h1:lxLXG0uE3Qnshl9QyaK6XJxMXlQZELvChBOCmQD0Loo=
 github.com/valyala/fasttemplate v1.2.2/go.mod h1:KHLXt3tVN2HBp8eijSv/kGJopbvo7S+qRAEEKiv+SiQ=
+gopkg.in/check.v1 v0.0.0-20161208181325-20d25e280405 h1:yhCVgyC4o1eVCa2tZl7eS0r+SDo693bJlVdllGtEeKM=
 gopkg.in/check.v1 v0.0.0-20161208181325-20d25e280405/go.mod h1:Co6ibVJAznAaIkqp8huTwlJQCZ016jof/cbN4VW5Yz0=
 gopkg.in/yaml.v3 v3.0.1 h1:fxVm/GzAzEWqLHuvctI91KS9hhNmmWOoWu0XTYJS7CA=
 gopkg.in/yaml.v3 v3.0.1/go.mod h1:K4uyk7z7BCEPqu6E+C64Yfv1cQ7kz7rIZviUmN+EgEM=

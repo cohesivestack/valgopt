@@ -360,10 +360,10 @@ func (validator *ValidatorOmitNullString[T]) MinBytes(length int, template ...st
 //
 //	slug := omitnull.Val[string]{}
 //	slug.Set("myname")
-//	Is(v.OmitNullString(slug).OfByteLength(6))
+//	Is(v.OmitNullString(slug).ByteLength(6))
 //
-// For character count, use `OfLength` instead.
-func (validator *ValidatorOmitNullString[T]) OfByteLength(length int, template ...string) *ValidatorOmitNullString[T] {
+// For character count, use `Length` instead.
+func (validator *ValidatorOmitNullString[T]) ByteLength(length int, template ...string) *ValidatorOmitNullString[T] {
 	validator.context.AddWithParams(
 		func() bool {
 			_value, isValue := validator.context.Value().(omitnull.Val[T]).Get()
@@ -376,6 +376,13 @@ func (validator *ValidatorOmitNullString[T]) OfByteLength(length int, template .
 	return validator
 }
 
+// OfByteLength validates the length (in bytes) of an optional and nullable string.
+//
+// Deprecated: use ByteLength instead. OfByteLength will be removed in v1.0.
+func (validator *ValidatorOmitNullString[T]) OfByteLength(length int, template ...string) *ValidatorOmitNullString[T] {
+	return validator.ByteLength(length, template...)
+}
+
 // Validate if the length (in bytes) of an optional and nullable string is within a range
 // (inclusive). The validation only passes if the value is set and not null and its byte
 // length is within the specified range.
@@ -383,10 +390,10 @@ func (validator *ValidatorOmitNullString[T]) OfByteLength(length int, template .
 //
 //	slug := omitnull.Val[string]{}
 //	slug.Set("myname")
-//	Is(v.OmitNullString(slug).OfByteLengthBetween(2, 6))
+//	Is(v.OmitNullString(slug).ByteLengthBetween(2, 6))
 //
-// For character count, use `OfLengthBetween` instead.
-func (validator *ValidatorOmitNullString[T]) OfByteLengthBetween(min int, max int, template ...string) *ValidatorOmitNullString[T] {
+// For character count, use `LengthBetween` instead.
+func (validator *ValidatorOmitNullString[T]) ByteLengthBetween(min int, max int, template ...string) *ValidatorOmitNullString[T] {
 	validator.context.AddWithParams(
 		func() bool {
 			_value, isValue := validator.context.Value().(omitnull.Val[T]).Get()
@@ -397,6 +404,14 @@ func (validator *ValidatorOmitNullString[T]) OfByteLengthBetween(min int, max in
 		template...)
 
 	return validator
+}
+
+// OfByteLengthBetween validates if the length (in bytes) of an optional and
+// nullable string is within a range (inclusive).
+//
+// Deprecated: use ByteLengthBetween instead. OfByteLengthBetween will be removed in v1.0.
+func (validator *ValidatorOmitNullString[T]) OfByteLengthBetween(min int, max int, template ...string) *ValidatorOmitNullString[T] {
+	return validator.ByteLengthBetween(min, max, template...)
 }
 
 // Validate the maximum length (in runes/characters) of an optional and nullable string.
@@ -448,8 +463,8 @@ func (validator *ValidatorOmitNullString[T]) MinLength(length int, template ...s
 //
 //	word := omitnull.Val[string]{}
 //	word.Set("虎視眈々") // 4 runes, len(word) = 12 bytes
-//	Is(v.OmitNullString(word).OfLength(4))
-func (validator *ValidatorOmitNullString[T]) OfLength(length int, template ...string) *ValidatorOmitNullString[T] {
+//	Is(v.OmitNullString(word).Length(4))
+func (validator *ValidatorOmitNullString[T]) Length(length int, template ...string) *ValidatorOmitNullString[T] {
 	validator.context.AddWithParams(
 		func() bool {
 			_value, isValue := validator.context.Value().(omitnull.Val[T]).Get()
@@ -462,6 +477,14 @@ func (validator *ValidatorOmitNullString[T]) OfLength(length int, template ...st
 	return validator
 }
 
+// OfLength validates the length (in runes/characters) of an optional and
+// nullable string.
+//
+// Deprecated: use Length instead. OfLength will be removed in v1.0.
+func (validator *ValidatorOmitNullString[T]) OfLength(length int, template ...string) *ValidatorOmitNullString[T] {
+	return validator.Length(length, template...)
+}
+
 // Validate if the length (in runes/characters) of an optional and nullable string is within
 // a range (inclusive). The validation only passes if the value is set and not null and its
 // rune length is within the specified range.
@@ -469,8 +492,8 @@ func (validator *ValidatorOmitNullString[T]) OfLength(length int, template ...st
 //
 //	word := omitnull.Val[string]{}
 //	word.Set("虎視眈々") // 4 runes, len(word) = 12 bytes
-//	Is(v.OmitNullString(word).OfLengthBetween(2, 4))
-func (validator *ValidatorOmitNullString[T]) OfLengthBetween(min int, max int, template ...string) *ValidatorOmitNullString[T] {
+//	Is(v.OmitNullString(word).LengthBetween(2, 4))
+func (validator *ValidatorOmitNullString[T]) LengthBetween(min int, max int, template ...string) *ValidatorOmitNullString[T] {
 	validator.context.AddWithParams(
 		func() bool {
 			_value, isValue := validator.context.Value().(omitnull.Val[T]).Get()
@@ -481,6 +504,14 @@ func (validator *ValidatorOmitNullString[T]) OfLengthBetween(min int, max int, t
 		template...)
 
 	return validator
+}
+
+// OfLengthBetween validates if the length (in runes/characters) of an optional
+// and nullable string is within a range (inclusive).
+//
+// Deprecated: use LengthBetween instead. OfLengthBetween will be removed in v1.0.
+func (validator *ValidatorOmitNullString[T]) OfLengthBetween(min int, max int, template ...string) *ValidatorOmitNullString[T] {
+	return validator.LengthBetween(min, max, template...)
 }
 
 // Validate if the value of an optional and nullable string is within a range (inclusive).

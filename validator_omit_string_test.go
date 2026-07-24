@@ -1649,3 +1649,26 @@ func TestValidatorOmitStringSetInvalid(t *testing.T) {
 	assert.False(t, v.Valid())
 	assert.NotEmpty(t, v.Errors())
 }
+
+func TestValidatorOmitStringV081LengthMethods(t *testing.T) {
+	val := omit.Val[string]{}
+	val.Set("虎視眈々")
+
+	v := valgo.Is(
+		OmitString(val).
+			ByteLength(12).
+			ByteLengthBetween(12, 16).
+			Length(4).
+			LengthBetween(2, 4),
+	)
+	assert.True(t, v.Valid())
+	assert.Empty(t, v.Errors())
+
+	v = valgo.Is(OmitString(val).ByteLengthBetween(1, 4))
+	assert.False(t, v.Valid())
+	assert.NotEmpty(t, v.Errors())
+
+	v = valgo.Is(OmitString(val).LengthBetween(8, 12))
+	assert.False(t, v.Valid())
+	assert.NotEmpty(t, v.Errors())
+}

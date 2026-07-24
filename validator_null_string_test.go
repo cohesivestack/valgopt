@@ -1474,3 +1474,26 @@ func TestValidatorNullStringOrElseOperatorWithCheck(t *testing.T) {
 	assert.Equal(t, false || (true && false), v.Valid())
 	assert.NotEmpty(t, v.Errors())
 }
+
+func TestValidatorNullStringV081LengthMethods(t *testing.T) {
+	val := null.Val[string]{}
+	val.Set("虎視眈々")
+
+	v := valgo.Is(
+		NullString(val).
+			ByteLength(12).
+			ByteLengthBetween(12, 16).
+			Length(4).
+			LengthBetween(2, 4),
+	)
+	assert.True(t, v.Valid())
+	assert.Empty(t, v.Errors())
+
+	v = valgo.Is(NullString(val).ByteLength(4))
+	assert.False(t, v.Valid())
+	assert.NotEmpty(t, v.Errors())
+
+	v = valgo.Is(NullString(val).Length(12))
+	assert.False(t, v.Valid())
+	assert.NotEmpty(t, v.Errors())
+}

@@ -458,10 +458,10 @@ func (validator *ValidatorOmitString[T]) MinBytes(length int, template ...string
 //
 //	slug := omit.Val[string]{}
 //	slug.Set("myname")
-//	Is(v.OmitString(slug).OfByteLength(6))
+//	Is(v.OmitString(slug).ByteLength(6))
 //
-// For character count, use `OfLength` instead.
-func (validator *ValidatorOmitString[T]) OfByteLength(length int, template ...string) *ValidatorOmitString[T] {
+// For character count, use `Length` instead.
+func (validator *ValidatorOmitString[T]) ByteLength(length int, template ...string) *ValidatorOmitString[T] {
 	validator.context.AddWithParams(
 		func() bool {
 			_value, isSet := validator.context.Value().(omit.Val[T]).Get()
@@ -474,6 +474,13 @@ func (validator *ValidatorOmitString[T]) OfByteLength(length int, template ...st
 	return validator
 }
 
+// OfByteLength validates the length (in bytes) of an optional string.
+//
+// Deprecated: use ByteLength instead. OfByteLength will be removed in v1.0.
+func (validator *ValidatorOmitString[T]) OfByteLength(length int, template ...string) *ValidatorOmitString[T] {
+	return validator.ByteLength(length, template...)
+}
+
 // Validate if the length (in bytes) of an optional string is within a range
 // (inclusive). The validation only passes if the value is set and its byte
 // length is within the specified range.
@@ -481,10 +488,10 @@ func (validator *ValidatorOmitString[T]) OfByteLength(length int, template ...st
 //
 //	slug := omit.Val[string]{}
 //	slug.Set("myname")
-//	Is(v.OmitString(slug).OfByteLengthBetween(2, 6))
+//	Is(v.OmitString(slug).ByteLengthBetween(2, 6))
 //
-// For character count, use `OfLengthBetween` instead.
-func (validator *ValidatorOmitString[T]) OfByteLengthBetween(min int, max int, template ...string) *ValidatorOmitString[T] {
+// For character count, use `LengthBetween` instead.
+func (validator *ValidatorOmitString[T]) ByteLengthBetween(min int, max int, template ...string) *ValidatorOmitString[T] {
 	validator.context.AddWithParams(
 		func() bool {
 			_value, isSet := validator.context.Value().(omit.Val[T]).Get()
@@ -495,6 +502,14 @@ func (validator *ValidatorOmitString[T]) OfByteLengthBetween(min int, max int, t
 		template...)
 
 	return validator
+}
+
+// OfByteLengthBetween validates if the length (in bytes) of an optional string
+// is within a range (inclusive).
+//
+// Deprecated: use ByteLengthBetween instead. OfByteLengthBetween will be removed in v1.0.
+func (validator *ValidatorOmitString[T]) OfByteLengthBetween(min int, max int, template ...string) *ValidatorOmitString[T] {
+	return validator.ByteLengthBetween(min, max, template...)
 }
 
 // Validate the maximum length (in runes/characters) of an optional string.
@@ -546,8 +561,8 @@ func (validator *ValidatorOmitString[T]) MinLength(length int, template ...strin
 //
 //	word := omit.Val[string]{}
 //	word.Set("虎視眈々") // 4 runes, len(word) = 12 bytes
-//	Is(v.OmitString(word).OfLength(4))
-func (validator *ValidatorOmitString[T]) OfLength(length int, template ...string) *ValidatorOmitString[T] {
+//	Is(v.OmitString(word).Length(4))
+func (validator *ValidatorOmitString[T]) Length(length int, template ...string) *ValidatorOmitString[T] {
 	validator.context.AddWithParams(
 		func() bool {
 			_value, isSet := validator.context.Value().(omit.Val[T]).Get()
@@ -560,6 +575,13 @@ func (validator *ValidatorOmitString[T]) OfLength(length int, template ...string
 	return validator
 }
 
+// OfLength validates the length (in runes/characters) of an optional string.
+//
+// Deprecated: use Length instead. OfLength will be removed in v1.0.
+func (validator *ValidatorOmitString[T]) OfLength(length int, template ...string) *ValidatorOmitString[T] {
+	return validator.Length(length, template...)
+}
+
 // Validate if the length (in runes/characters) of an optional string is within
 // a range (inclusive). The validation only passes if the value is set and its
 // rune length is within the specified range.
@@ -567,8 +589,8 @@ func (validator *ValidatorOmitString[T]) OfLength(length int, template ...string
 //
 //	word := omit.Val[string]{}
 //	word.Set("虎視眈々") // 4 runes, len(word) = 12 bytes
-//	Is(v.OmitString(word).OfLengthBetween(2, 4))
-func (validator *ValidatorOmitString[T]) OfLengthBetween(min int, max int, template ...string) *ValidatorOmitString[T] {
+//	Is(v.OmitString(word).LengthBetween(2, 4))
+func (validator *ValidatorOmitString[T]) LengthBetween(min int, max int, template ...string) *ValidatorOmitString[T] {
 	validator.context.AddWithParams(
 		func() bool {
 			_value, isSet := validator.context.Value().(omit.Val[T]).Get()
@@ -579,6 +601,14 @@ func (validator *ValidatorOmitString[T]) OfLengthBetween(min int, max int, templ
 		template...)
 
 	return validator
+}
+
+// OfLengthBetween validates if the length (in runes/characters) of an optional
+// string is within a range (inclusive).
+//
+// Deprecated: use LengthBetween instead. OfLengthBetween will be removed in v1.0.
+func (validator *ValidatorOmitString[T]) OfLengthBetween(min int, max int, template ...string) *ValidatorOmitString[T] {
+	return validator.LengthBetween(min, max, template...)
 }
 
 // Validate if the value of an optional string is within a range (inclusive).

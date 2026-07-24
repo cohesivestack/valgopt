@@ -1791,3 +1791,26 @@ func TestValidatorOmitNullStringOrElseOperatorWithCheck(t *testing.T) {
 	assert.Equal(t, false || (true && false), v.Valid())
 	assert.NotEmpty(t, v.Errors())
 }
+
+func TestValidatorOmitNullStringV081LengthMethods(t *testing.T) {
+	val := omitnull.Val[string]{}
+	val.Set("虎視眈々")
+
+	v := valgo.Is(
+		OmitNullString(val).
+			ByteLength(12).
+			ByteLengthBetween(12, 16).
+			Length(4).
+			LengthBetween(2, 4),
+	)
+	assert.True(t, v.Valid())
+	assert.Empty(t, v.Errors())
+
+	v = valgo.Is(OmitNullString(val).ByteLength(4))
+	assert.False(t, v.Valid())
+	assert.NotEmpty(t, v.Errors())
+
+	v = valgo.Is(OmitNullString(val).Length(12))
+	assert.False(t, v.Valid())
+	assert.NotEmpty(t, v.Errors())
+}
