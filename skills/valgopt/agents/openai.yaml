@@ -1,0 +1,4 @@
+interface:
+  display_name: "Valgopt"
+  short_description: "Build validation for Opt values in Go"
+  default_prompt: "Use $valgopt to add correct Valgo validation for Opt-backed Go fields."
