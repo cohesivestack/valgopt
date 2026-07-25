@@ -49,19 +49,59 @@ func (validator *ValidatorOmitAny) Not() *ValidatorOmitAny {
 	return validator
 }
 
-// Introduces a logical OR in the chain of validation conditions, affecting the
-// evaluation order and priority of subsequent validators. A value passes the
-// validation if it meets any one condition following the Or() call, adhering to
-// a left-to-right evaluation. This mechanism allows for validating against
-// multiple criteria where satisfying any single criterion is sufficient.
+// Or introduces a logical OR boundary in the current validator chain.
+//
+// Or groups adjacent validation fragments into a single OR-group that is
+// evaluated left-to-right until one fragment succeeds. The OR-group succeeds
+// if any fragment succeeds; it fails only if all fragments fail.
+//
+// Precedence: the OR-group is evaluated as a unit before the implicit AND
+// that continues the chain. For example:
+//
+//	A.Or().B.C   == (A OR B) AND C
+//
+// Error reporting: if the OR-group fails, the error message for that group is
+// a single message composed by joining the failing fragments' messages using
+// the localized OR list format.
+//
 // Example:
 //
-//	// This validator will pass because the value is equal to "test".
-//	input := omit.Val[any]{}
-//	input.Set("test")
-//	isValid := v.Is(v.OmitAny(input).Passing(func(v any) bool { return v == nil }).Or().EqualTo("test")).Valid()
+//	// Passes because val equals "test" (second EqualTo() check).
+//	val := omit.Val[any]{}
+//	val.Set("test")
+//	isValid := v.Is(v.OmitAny(val).EqualTo("other").Or().EqualTo("test")).Valid()
 func (validator *ValidatorOmitAny) Or() *ValidatorOmitAny {
 	validator.context.Or()
+
+	return validator
+}
+
+// OrElse introduces a logical OR boundary with a cut (short-circuit) in the
+// validator chain.
+//
+// OrElse behaves like Or for building an OR-group, but with an additional rule:
+// if the left side (a single fragment, or the entire OR-group accumulated to
+// the left of OrElse) succeeds, validation stops and no fragments to the right
+// of OrElse are evaluated.
+//
+// This is primarily used to express "accept X, otherwise validate the rest"
+// without repeating X across multiple OR fragments.
+//
+// Precedence: OrElse still participates in OR-grouping precedence. For example:
+//
+//	A.OrElse().B.C  == A OR (B AND C)   (with a cut if A succeeds)
+//
+// Error reporting: if the OR-group fails, its message is composed the same way
+// as Or (localized OR list join).
+//
+// Example:
+//
+//	// If val is unset, the chain succeeds and EqualTo() is not evaluated.
+//	// Otherwise, val must equal "test".
+//	val := omit.Val[any]{}
+//	isValid := v.Is(v.OmitAny(val).Unset().OrElse().EqualTo("test")).Valid()
+func (validator *ValidatorOmitAny) OrElse() *ValidatorOmitAny {
+	validator.context.OrElse()
 
 	return validator
 }

@@ -91,19 +91,59 @@ func (validator *ValidatorOmitString[T]) Not() *ValidatorOmitString[T] {
 	return validator
 }
 
-// Introduces a logical OR in the chain of validation conditions, affecting the
-// evaluation order and priority of subsequent validators. A value passes the
-// validation if it meets any one condition following the Or() call, adhering to
-// a left-to-right evaluation. This mechanism allows for validating against
-// multiple criteria where satisfying any single criterion is sufficient.
+// Or introduces a logical OR boundary in the current validator chain.
+//
+// Or groups adjacent validation fragments into a single OR-group that is
+// evaluated left-to-right until one fragment succeeds. The OR-group succeeds
+// if any fragment succeeds; it fails only if all fragments fail.
+//
+// Precedence: the OR-group is evaluated as a unit before the implicit AND
+// that continues the chain. For example:
+//
+//	A.Or().B.C   == (A OR B) AND C
+//
+// Error reporting: if the OR-group fails, the error message for that group is
+// a single message composed by joining the failing fragments' messages using
+// the localized OR list format.
+//
 // Example:
 //
-//	// This validator will pass because the string is equal to "test".
-//	input := omit.Val[string]{}
-//	input.Set("test")
-//	isValid := v.Is(v.OmitString(input).MinLength(5).Or().EqualTo("test")).Valid()
+//	// Passes because val equals "test" (second EqualTo() check).
+//	val := omit.Val[string]{}
+//	val.Set("test")
+//	isValid := v.Is(v.OmitString(val).EqualTo("other").Or().EqualTo("test")).Valid()
 func (validator *ValidatorOmitString[T]) Or() *ValidatorOmitString[T] {
 	validator.context.Or()
+
+	return validator
+}
+
+// OrElse introduces a logical OR boundary with a cut (short-circuit) in the
+// validator chain.
+//
+// OrElse behaves like Or for building an OR-group, but with an additional rule:
+// if the left side (a single fragment, or the entire OR-group accumulated to
+// the left of OrElse) succeeds, validation stops and no fragments to the right
+// of OrElse are evaluated.
+//
+// This is primarily used to express "accept X, otherwise validate the rest"
+// without repeating X across multiple OR fragments.
+//
+// Precedence: OrElse still participates in OR-grouping precedence. For example:
+//
+//	A.OrElse().B.C  == A OR (B AND C)   (with a cut if A succeeds)
+//
+// Error reporting: if the OR-group fails, its message is composed the same way
+// as Or (localized OR list join).
+//
+// Example:
+//
+//	// If val is unset, the chain succeeds and EqualTo() is not evaluated.
+//	// Otherwise, val must equal "test".
+//	val := omit.Val[string]{}
+//	isValid := v.Is(v.OmitString(val).Unset().OrElse().EqualTo("test")).Valid()
+func (validator *ValidatorOmitString[T]) OrElse() *ValidatorOmitString[T] {
+	validator.context.OrElse()
 
 	return validator
 }
@@ -248,6 +288,62 @@ func (validator *ValidatorOmitString[T]) Blank(template ...string) *ValidatorOmi
 	return validator
 }
 
+// Validate if an optional string value is empty or unset. The validation passes
+// if the value is unset or (set and empty).
+//
+// For example:
+//
+//	status := omit.Val[string]{}
+//	status.Set("")
+//	Is(v.OmitString(status).EmptyOrUnset())
+//
+//	unsetStatus := omit.Val[string]{}
+//	Is(v.OmitString(unsetStatus).EmptyOrUnset())
+func (validator *ValidatorOmitString[T]) EmptyOrUnset(template ...string) *ValidatorOmitString[T] {
+	validator.context.AddWithValue(
+		func() bool {
+			val := validator.context.Value().(omit.Val[T])
+			if val.IsUnset() {
+				return true
+			}
+			_value, isSet := val.Get()
+			return isSet && len(_value) == 0
+		},
+		valgo.ErrorKeyEmpty, validator.context.Value(), template...)
+
+	return validator
+}
+
+// Validate if an optional string value is blank or unset. The validation passes
+// if the value is unset or (set and blank).
+//
+// For example:
+//
+//	status := omit.Val[string]{}
+//	status.Set("")
+//	Is(v.OmitString(status).BlankOrUnset())
+//
+//	status2 := omit.Val[string]{}
+//	status2.Set(" ")
+//	Is(v.OmitString(status2).BlankOrUnset())
+//
+//	unsetStatus := omit.Val[string]{}
+//	Is(v.OmitString(unsetStatus).BlankOrUnset())
+func (validator *ValidatorOmitString[T]) BlankOrUnset(template ...string) *ValidatorOmitString[T] {
+	validator.context.AddWithValue(
+		func() bool {
+			val := validator.context.Value().(omit.Val[T])
+			if val.IsUnset() {
+				return true
+			}
+			_value, isSet := val.Get()
+			return isSet && isStringBlank(_value)
+		},
+		valgo.ErrorKeyBlank, validator.context.Value(), template...)
+
+	return validator
+}
+
 // Validate if an optional string value passes a custom function. The validation
 // only passes if the value is set and the custom function returns true.
 // For example:
@@ -362,10 +458,10 @@ func (validator *ValidatorOmitString[T]) MinBytes(length int, template ...string
 //
 //	slug := omit.Val[string]{}
 //	slug.Set("myname")
-//	Is(v.OmitString(slug).OfByteLength(6))
+//	Is(v.OmitString(slug).ByteLength(6))
 //
-// For character count, use `OfLength` instead.
-func (validator *ValidatorOmitString[T]) OfByteLength(length int, template ...string) *ValidatorOmitString[T] {
+// For character count, use `Length` instead.
+func (validator *ValidatorOmitString[T]) ByteLength(length int, template ...string) *ValidatorOmitString[T] {
 	validator.context.AddWithParams(
 		func() bool {
 			_value, isSet := validator.context.Value().(omit.Val[T]).Get()
@@ -378,6 +474,13 @@ func (validator *ValidatorOmitString[T]) OfByteLength(length int, template ...st
 	return validator
 }
 
+// OfByteLength validates the length (in bytes) of an optional string.
+//
+// Deprecated: use ByteLength instead. OfByteLength will be removed in v1.0.
+func (validator *ValidatorOmitString[T]) OfByteLength(length int, template ...string) *ValidatorOmitString[T] {
+	return validator.ByteLength(length, template...)
+}
+
 // Validate if the length (in bytes) of an optional string is within a range
 // (inclusive). The validation only passes if the value is set and its byte
 // length is within the specified range.
@@ -385,10 +488,10 @@ func (validator *ValidatorOmitString[T]) OfByteLength(length int, template ...st
 //
 //	slug := omit.Val[string]{}
 //	slug.Set("myname")
-//	Is(v.OmitString(slug).OfByteLengthBetween(2, 6))
+//	Is(v.OmitString(slug).ByteLengthBetween(2, 6))
 //
-// For character count, use `OfLengthBetween` instead.
-func (validator *ValidatorOmitString[T]) OfByteLengthBetween(min int, max int, template ...string) *ValidatorOmitString[T] {
+// For character count, use `LengthBetween` instead.
+func (validator *ValidatorOmitString[T]) ByteLengthBetween(min int, max int, template ...string) *ValidatorOmitString[T] {
 	validator.context.AddWithParams(
 		func() bool {
 			_value, isSet := validator.context.Value().(omit.Val[T]).Get()
@@ -399,6 +502,14 @@ func (validator *ValidatorOmitString[T]) OfByteLengthBetween(min int, max int, t
 		template...)
 
 	return validator
+}
+
+// OfByteLengthBetween validates if the length (in bytes) of an optional string
+// is within a range (inclusive).
+//
+// Deprecated: use ByteLengthBetween instead. OfByteLengthBetween will be removed in v1.0.
+func (validator *ValidatorOmitString[T]) OfByteLengthBetween(min int, max int, template ...string) *ValidatorOmitString[T] {
+	return validator.ByteLengthBetween(min, max, template...)
 }
 
 // Validate the maximum length (in runes/characters) of an optional string.
@@ -450,8 +561,8 @@ func (validator *ValidatorOmitString[T]) MinLength(length int, template ...strin
 //
 //	word := omit.Val[string]{}
 //	word.Set("虎視眈々") // 4 runes, len(word) = 12 bytes
-//	Is(v.OmitString(word).OfLength(4))
-func (validator *ValidatorOmitString[T]) OfLength(length int, template ...string) *ValidatorOmitString[T] {
+//	Is(v.OmitString(word).Length(4))
+func (validator *ValidatorOmitString[T]) Length(length int, template ...string) *ValidatorOmitString[T] {
 	validator.context.AddWithParams(
 		func() bool {
 			_value, isSet := validator.context.Value().(omit.Val[T]).Get()
@@ -464,6 +575,13 @@ func (validator *ValidatorOmitString[T]) OfLength(length int, template ...string
 	return validator
 }
 
+// OfLength validates the length (in runes/characters) of an optional string.
+//
+// Deprecated: use Length instead. OfLength will be removed in v1.0.
+func (validator *ValidatorOmitString[T]) OfLength(length int, template ...string) *ValidatorOmitString[T] {
+	return validator.Length(length, template...)
+}
+
 // Validate if the length (in runes/characters) of an optional string is within
 // a range (inclusive). The validation only passes if the value is set and its
 // rune length is within the specified range.
@@ -471,8 +589,8 @@ func (validator *ValidatorOmitString[T]) OfLength(length int, template ...string
 //
 //	word := omit.Val[string]{}
 //	word.Set("虎視眈々") // 4 runes, len(word) = 12 bytes
-//	Is(v.OmitString(word).OfLengthBetween(2, 4))
-func (validator *ValidatorOmitString[T]) OfLengthBetween(min int, max int, template ...string) *ValidatorOmitString[T] {
+//	Is(v.OmitString(word).LengthBetween(2, 4))
+func (validator *ValidatorOmitString[T]) LengthBetween(min int, max int, template ...string) *ValidatorOmitString[T] {
 	validator.context.AddWithParams(
 		func() bool {
 			_value, isSet := validator.context.Value().(omit.Val[T]).Get()
@@ -483,6 +601,14 @@ func (validator *ValidatorOmitString[T]) OfLengthBetween(min int, max int, templ
 		template...)
 
 	return validator
+}
+
+// OfLengthBetween validates if the length (in runes/characters) of an optional
+// string is within a range (inclusive).
+//
+// Deprecated: use LengthBetween instead. OfLengthBetween will be removed in v1.0.
+func (validator *ValidatorOmitString[T]) OfLengthBetween(min int, max int, template ...string) *ValidatorOmitString[T] {
+	return validator.LengthBetween(min, max, template...)
 }
 
 // Validate if the value of an optional string is within a range (inclusive).

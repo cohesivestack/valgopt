@@ -429,6 +429,102 @@ func TestValidatorOmitStringBlankInvalid(t *testing.T) {
 		v.Errors()["value_0"].Messages()[0])
 }
 
+func TestValidatorOmitStringEmptyOrUnsetValid(t *testing.T) {
+	var v *valgo.Validation
+
+	val1 := omit.Val[string]{}
+	val1.Set("")
+	v = valgo.Is(OmitString(val1).EmptyOrUnset())
+	assert.True(t, v.Valid())
+	assert.Empty(t, v.Errors())
+
+	unsetVal := omit.Val[string]{}
+	v = valgo.Is(OmitString(unsetVal).EmptyOrUnset())
+	assert.True(t, v.Valid())
+	assert.Empty(t, v.Errors())
+
+	// Custom Type
+	type MyString string
+	myVal := omit.Val[MyString]{}
+	myVal.Set(MyString(""))
+	v = valgo.Is(OmitString(myVal).EmptyOrUnset())
+	assert.True(t, v.Valid())
+	assert.Empty(t, v.Errors())
+}
+
+func TestValidatorOmitStringEmptyOrUnsetInvalid(t *testing.T) {
+	var v *valgo.Validation
+
+	val := omit.Val[string]{}
+	val.Set("a")
+	v = valgo.Is(OmitString(val).EmptyOrUnset())
+	assert.False(t, v.Valid())
+	assert.Equal(t,
+		"Value 0 must be empty",
+		v.Errors()["value_0"].Messages()[0])
+
+	// Custom Type
+	type MyString string
+	myVal := omit.Val[MyString]{}
+	myVal.Set(MyString("a"))
+	v = valgo.Is(OmitString(myVal).EmptyOrUnset())
+	assert.False(t, v.Valid())
+	assert.Equal(t,
+		"Value 0 must be empty",
+		v.Errors()["value_0"].Messages()[0])
+}
+
+func TestValidatorOmitStringBlankOrUnsetValid(t *testing.T) {
+	var v *valgo.Validation
+
+	val1 := omit.Val[string]{}
+	val1.Set("")
+	v = valgo.Is(OmitString(val1).BlankOrUnset())
+	assert.True(t, v.Valid())
+	assert.Empty(t, v.Errors())
+
+	val2 := omit.Val[string]{}
+	val2.Set(" ")
+	v = valgo.Is(OmitString(val2).BlankOrUnset())
+	assert.True(t, v.Valid())
+	assert.Empty(t, v.Errors())
+
+	unsetVal := omit.Val[string]{}
+	v = valgo.Is(OmitString(unsetVal).BlankOrUnset())
+	assert.True(t, v.Valid())
+	assert.Empty(t, v.Errors())
+
+	// Custom Type
+	type MyString string
+	myVal := omit.Val[MyString]{}
+	myVal.Set(MyString(" "))
+	v = valgo.Is(OmitString(myVal).BlankOrUnset())
+	assert.True(t, v.Valid())
+	assert.Empty(t, v.Errors())
+}
+
+func TestValidatorOmitStringBlankOrUnsetInvalid(t *testing.T) {
+	var v *valgo.Validation
+
+	val := omit.Val[string]{}
+	val.Set("a")
+	v = valgo.Is(OmitString(val).BlankOrUnset())
+	assert.False(t, v.Valid())
+	assert.Equal(t,
+		"Value 0 must be blank",
+		v.Errors()["value_0"].Messages()[0])
+
+	// Custom Type
+	type MyString string
+	myVal := omit.Val[MyString]{}
+	myVal.Set(MyString("a"))
+	v = valgo.Is(OmitString(myVal).BlankOrUnset())
+	assert.False(t, v.Valid())
+	assert.Equal(t,
+		"Value 0 must be blank",
+		v.Errors()["value_0"].Messages()[0])
+}
+
 func TestValidatorOmitStringPassingValid(t *testing.T) {
 
 	var v *valgo.Validation
@@ -1411,6 +1507,130 @@ func TestValidatorOmitStringOrOperatorWithCheck(t *testing.T) {
 	assert.Empty(t, v.Errors())
 }
 
+func TestValidatorOmitStringOrElseOperatorWithIs(t *testing.T) {
+	var v *valgo.Validation
+
+	var _true = true
+	var _false = false
+
+	val := omit.Val[string]{}
+	val.Set("test")
+
+	// Testing OrElse operation with left valid (short-circuits, right not evaluated)
+	v = valgo.Is(OmitString(val).EqualTo("test").OrElse().EqualTo("other"))
+	assert.True(t, v.Valid())
+	assert.Equal(t, _true, v.Valid())
+	assert.Empty(t, v.Errors())
+
+	// Testing OrElse operation with left invalid (right is evaluated and passes)
+	v = valgo.Is(OmitString(val).EqualTo("other").OrElse().EqualTo("test"))
+	assert.True(t, v.Valid())
+	assert.Equal(t, false || _true, v.Valid())
+	assert.Empty(t, v.Errors())
+
+	// Testing OrElse operation with both invalid
+	v = valgo.Is(OmitString(val).EqualTo("other").OrElse().EqualTo("other"))
+	assert.False(t, v.Valid())
+	assert.Equal(t, _false || false, v.Valid())
+	assert.NotEmpty(t, v.Errors())
+
+	// Testing OrElse with Unset (left succeeds, short-circuits)
+	unsetVal := omit.Val[string]{}
+	v = valgo.Is(OmitString(unsetVal).Not().Set().OrElse().EqualTo("test"))
+	assert.True(t, v.Valid())
+	assert.Equal(t, _true, v.Valid())
+	assert.Empty(t, v.Errors())
+
+	// Testing OrElse with Unset (left fails, right is evaluated)
+	val2 := omit.Val[string]{}
+	val2.Set("test")
+	v = valgo.Is(OmitString(val2).Not().Set().OrElse().EqualTo("test"))
+	assert.True(t, v.Valid())
+	assert.Equal(t, false || _true, v.Valid())
+	assert.Empty(t, v.Errors())
+
+	// Testing OrElse precedence: A.OrElse().B.C == A OR (B AND C)
+	v = valgo.Is(OmitString(val).EqualTo("test").OrElse().EqualTo("test").EqualTo("test"))
+	assert.True(t, v.Valid())
+	assert.Equal(t, _true, v.Valid())
+	assert.Empty(t, v.Errors())
+
+	// Testing OrElse precedence: A.OrElse().B.C (A fails, B AND C evaluated)
+	v = valgo.Is(OmitString(val).EqualTo("other").OrElse().EqualTo("test").EqualTo("test"))
+	assert.True(t, v.Valid())
+	assert.Equal(t, false || (_true && true), v.Valid())
+	assert.Empty(t, v.Errors())
+
+	// Testing OrElse precedence: A.OrElse().B.C (A fails, B AND C fails)
+	v = valgo.Is(OmitString(val).EqualTo("other").OrElse().EqualTo("test").EqualTo("other"))
+	assert.False(t, v.Valid())
+	assert.Equal(t, false || (true && false), v.Valid())
+	assert.NotEmpty(t, v.Errors())
+}
+
+func TestValidatorOmitStringOrElseOperatorWithCheck(t *testing.T) {
+	var v *valgo.Validation
+
+	// Check are Non-Short-circuited operations
+
+	var _true = true
+	var _false = false
+
+	val := omit.Val[string]{}
+	val.Set("test")
+
+	// Testing OrElse operation with left valid (short-circuits, right not evaluated)
+	v = valgo.Check(OmitString(val).EqualTo("test").OrElse().EqualTo("other"))
+	assert.True(t, v.Valid())
+	assert.Equal(t, _true, v.Valid())
+	assert.Empty(t, v.Errors())
+
+	// Testing OrElse operation with left invalid (right is evaluated and passes)
+	v = valgo.Check(OmitString(val).EqualTo("other").OrElse().EqualTo("test"))
+	assert.True(t, v.Valid())
+	assert.Equal(t, false || _true, v.Valid())
+	assert.Empty(t, v.Errors())
+
+	// Testing OrElse operation with both invalid
+	v = valgo.Check(OmitString(val).EqualTo("other").OrElse().EqualTo("other"))
+	assert.False(t, v.Valid())
+	assert.Equal(t, _false || false, v.Valid())
+	assert.NotEmpty(t, v.Errors())
+
+	// Testing OrElse with Unset (left succeeds, short-circuits)
+	unsetVal := omit.Val[string]{}
+	v = valgo.Check(OmitString(unsetVal).Not().Set().OrElse().EqualTo("test"))
+	assert.True(t, v.Valid())
+	assert.Equal(t, _true, v.Valid())
+	assert.Empty(t, v.Errors())
+
+	// Testing OrElse with Unset (left fails, right is evaluated)
+	val2 := omit.Val[string]{}
+	val2.Set("test")
+	v = valgo.Check(OmitString(val2).Not().Set().OrElse().EqualTo("test"))
+	assert.True(t, v.Valid())
+	assert.Equal(t, false || _true, v.Valid())
+	assert.Empty(t, v.Errors())
+
+	// Testing OrElse precedence: A.OrElse().B.C == A OR (B AND C)
+	v = valgo.Check(OmitString(val).EqualTo("test").OrElse().EqualTo("test").EqualTo("test"))
+	assert.True(t, v.Valid())
+	assert.Equal(t, _true, v.Valid())
+	assert.Empty(t, v.Errors())
+
+	// Testing OrElse precedence: A.OrElse().B.C (A fails, B AND C evaluated)
+	v = valgo.Check(OmitString(val).EqualTo("other").OrElse().EqualTo("test").EqualTo("test"))
+	assert.True(t, v.Valid())
+	assert.Equal(t, false || (_true && true), v.Valid())
+	assert.Empty(t, v.Errors())
+
+	// Testing OrElse precedence: A.OrElse().B.C (A fails, B AND C fails)
+	v = valgo.Check(OmitString(val).EqualTo("other").OrElse().EqualTo("test").EqualTo("other"))
+	assert.False(t, v.Valid())
+	assert.Equal(t, false || (true && false), v.Valid())
+	assert.NotEmpty(t, v.Errors())
+}
+
 func TestValidatorOmitStringSetValid(t *testing.T) {
 	var v *valgo.Validation
 
@@ -1426,6 +1646,29 @@ func TestValidatorOmitStringSetInvalid(t *testing.T) {
 
 	unsetVal := omit.Val[string]{}
 	v = valgo.Is(OmitString(unsetVal).Set())
+	assert.False(t, v.Valid())
+	assert.NotEmpty(t, v.Errors())
+}
+
+func TestValidatorOmitStringV081LengthMethods(t *testing.T) {
+	val := omit.Val[string]{}
+	val.Set("虎視眈々")
+
+	v := valgo.Is(
+		OmitString(val).
+			ByteLength(12).
+			ByteLengthBetween(12, 16).
+			Length(4).
+			LengthBetween(2, 4),
+	)
+	assert.True(t, v.Valid())
+	assert.Empty(t, v.Errors())
+
+	v = valgo.Is(OmitString(val).ByteLengthBetween(1, 4))
+	assert.False(t, v.Valid())
+	assert.NotEmpty(t, v.Errors())
+
+	v = valgo.Is(OmitString(val).LengthBetween(8, 12))
 	assert.False(t, v.Valid())
 	assert.NotEmpty(t, v.Errors())
 }

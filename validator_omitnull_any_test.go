@@ -154,6 +154,43 @@ func TestValidatorOmitNullAnyNilInvalid(t *testing.T) {
 	assert.NotEmpty(t, v.Errors())
 }
 
+func TestValidatorOmitNullAnyNilOrUnsetValid(t *testing.T) {
+	var v *valgo.Validation
+
+	nullVal := omitnull.Val[any]{}
+	nullVal.Null()
+	v = valgo.Is(OmitNullAny(nullVal).NilOrUnset())
+	assert.True(t, v.Valid())
+	assert.Empty(t, v.Errors())
+
+	unsetVal := omitnull.Val[any]{}
+	v = valgo.Is(OmitNullAny(unsetVal).NilOrUnset())
+	assert.True(t, v.Valid())
+	assert.Empty(t, v.Errors())
+}
+
+func TestValidatorOmitNullAnyNilOrUnsetInvalid(t *testing.T) {
+	var v *valgo.Validation
+
+	val := omitnull.Val[any]{}
+	val.Set(0)
+	v = valgo.Is(OmitNullAny(val).NilOrUnset())
+	assert.False(t, v.Valid())
+	assert.Equal(t,
+		"Value 0 must be nil",
+		v.Errors()["value_0"].Messages()[0])
+
+	type X struct{}
+	x := X{}
+	val2 := omitnull.Val[any]{}
+	val2.Set(&x)
+	v = valgo.Is(OmitNullAny(val2).NilOrUnset())
+	assert.False(t, v.Valid())
+	assert.Equal(t,
+		"Value 0 must be nil",
+		v.Errors()["value_0"].Messages()[0])
+}
+
 func TestValidatorOmitNullAnyPassingValid(t *testing.T) {
 	var v *valgo.Validation
 

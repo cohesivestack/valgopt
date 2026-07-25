@@ -3,455 +3,411 @@ package valgopt
 import (
 	"testing"
 
-	"github.com/aarondl/opt/null"
+	"github.com/aarondl/opt/omit"
 	"github.com/cohesivestack/valgo"
 	"github.com/stretchr/testify/assert"
 )
 
-func TestValidatorNullUintConstructor(t *testing.T) {
-	val1 := null.Val[uint]{}
+func TestValidatorOmitUintConstructor(t *testing.T) {
+	val1 := omit.Val[uint]{}
 	val1.Set(1)
-	v := valgo.Is(NullUint(val1).Not().Zero())
+	v := valgo.Is(OmitUint(val1).Not().Zero())
 	assert.True(t, v.Valid())
 	assert.Empty(t, v.Errors())
 
-	val2 := null.Val[uint8]{}
+	val2 := omit.Val[uint8]{}
 	val2.Set(uint8(1))
-	v = valgo.Is(NullUint8(val2).Not().Zero())
+	v = valgo.Is(OmitUint8(val2).Not().Zero())
 	assert.True(t, v.Valid())
 	assert.Empty(t, v.Errors())
 
-	val3 := null.Val[uint16]{}
+	val3 := omit.Val[uint16]{}
 	val3.Set(uint16(1))
-	v = valgo.Is(NullUint16(val3).Not().Zero())
+	v = valgo.Is(OmitUint16(val3).Not().Zero())
 	assert.True(t, v.Valid())
 	assert.Empty(t, v.Errors())
 
-	val4 := null.Val[uint32]{}
+	val4 := omit.Val[uint32]{}
 	val4.Set(uint32(1))
-	v = valgo.Is(NullUint32(val4).Not().Zero())
+	v = valgo.Is(OmitUint32(val4).Not().Zero())
 	assert.True(t, v.Valid())
 	assert.Empty(t, v.Errors())
 
-	val5 := null.Val[uint64]{}
+	val5 := omit.Val[uint64]{}
 	val5.Set(uint64(1))
-	v = valgo.Is(NullUint64(val5).Not().Zero())
+	v = valgo.Is(OmitUint64(val5).Not().Zero())
 	assert.True(t, v.Valid())
 	assert.Empty(t, v.Errors())
 
-	val6 := null.Val[byte]{}
+	val6 := omit.Val[byte]{}
 	val6.Set(byte(1))
-	v = valgo.Is(NullByte(val6).Not().Zero())
+	v = valgo.Is(OmitByte(val6).Not().Zero())
 	assert.True(t, v.Valid())
 	assert.Empty(t, v.Errors())
 }
 
-func TestValidatorNullUintNot(t *testing.T) {
-	val := null.Val[uint]{}
-	val.Set(2)
-	v := valgo.Is(NullUint(val).Not().EqualTo(3))
+func TestValidatorOmitUintNot(t *testing.T) {
+	val := omit.Val[uint]{}
+	val.Set(1)
+	v := valgo.Is(OmitUint(val).Not().EqualTo(2))
 	assert.True(t, v.Valid())
 	assert.Empty(t, v.Errors())
 }
 
-func TestValidatorNullUintEqualToValid(t *testing.T) {
+func TestValidatorOmitUintEqualToValid(t *testing.T) {
 	var v *valgo.Validation
 
-	val := null.Val[uint]{}
+	val := omit.Val[uint]{}
 	val.Set(2)
-	v = valgo.Is(NullUint(val).EqualTo(2))
+	v = valgo.Is(OmitUint(val).EqualTo(2))
 	assert.True(t, v.Valid())
 	assert.Empty(t, v.Errors())
 
 	// Custom Type
 	type MyUint uint
-	myVal := null.Val[MyUint]{}
+	myVal := omit.Val[MyUint]{}
 	myVal.Set(MyUint(2))
-	v = valgo.Is(NullUint(myVal).EqualTo(MyUint(2)))
+	v = valgo.Is(OmitUint(myVal).EqualTo(MyUint(2)))
 	assert.True(t, v.Valid())
 	assert.Empty(t, v.Errors())
 }
 
-func TestValidatorNullUintEqualToInvalid(t *testing.T) {
+func TestValidatorOmitUintEqualToInvalid(t *testing.T) {
 	var v *valgo.Validation
 
-	val := null.Val[uint]{}
-	val.Set(2)
-	v = valgo.Is(NullUint(val).EqualTo(3))
+	val := omit.Val[uint]{}
+	val.Set(1)
+	v = valgo.Is(OmitUint(val).EqualTo(2))
 	assert.False(t, v.Valid())
 	assert.NotEmpty(t, v.Errors())
 	assert.Equal(t,
-		"Value 0 must be equal to \"3\"",
+		"Value 0 must be equal to \"2\"",
 		v.Errors()["value_0"].Messages()[0])
-
-	nullVal := null.Val[uint]{}
-	v = valgo.Is(NullUint(nullVal).EqualTo(3))
-	assert.False(t, v.Valid())
-	assert.NotEmpty(t, v.Errors())
 
 	// Custom Type
 	type MyUint uint
-	myVal := null.Val[MyUint]{}
-	myVal.Set(MyUint(2))
-	v = valgo.Is(NullUint(myVal).EqualTo(MyUint(3)))
+	myVal := omit.Val[MyUint]{}
+	myVal.Set(MyUint(1))
+	v = valgo.Is(OmitUint(myVal).EqualTo(MyUint(2)))
 	assert.False(t, v.Valid())
 	assert.NotEmpty(t, v.Errors())
 	assert.Equal(t,
-		"Value 0 must be equal to \"3\"",
+		"Value 0 must be equal to \"2\"",
 		v.Errors()["value_0"].Messages()[0])
+
+	// Test unset value
+	unsetVal := omit.Val[uint]{}
+	v = valgo.Is(OmitUint(unsetVal).EqualTo(2))
+	assert.False(t, v.Valid())
+	assert.NotEmpty(t, v.Errors())
 }
 
-func TestValidatorNullUintGreaterThanValid(t *testing.T) {
+func TestValidatorOmitUintGreaterThanValid(t *testing.T) {
 	var v *valgo.Validation
 
-	val := null.Val[uint]{}
+	val := omit.Val[uint]{}
 	val.Set(3)
-	v = valgo.Is(NullUint(val).GreaterThan(2))
+	v = valgo.Is(OmitUint(val).GreaterThan(2))
 	assert.True(t, v.Valid())
 	assert.Empty(t, v.Errors())
 
 	// Custom Type
 	type MyUint uint
-	myVal := null.Val[MyUint]{}
+	myVal := omit.Val[MyUint]{}
 	myVal.Set(MyUint(3))
-	v = valgo.Is(NullUint(myVal).GreaterThan(MyUint(2)))
+	v = valgo.Is(OmitUint(myVal).GreaterThan(MyUint(2)))
 	assert.True(t, v.Valid())
 	assert.Empty(t, v.Errors())
 }
 
-func TestValidatorNullUintGreaterThanInvalid(t *testing.T) {
+func TestValidatorOmitUintGreaterThanInvalid(t *testing.T) {
 	var v *valgo.Validation
 
-	val1 := null.Val[uint]{}
+	val1 := omit.Val[uint]{}
 	val1.Set(2)
-	v = valgo.Is(NullUint(val1).GreaterThan(2))
+	v = valgo.Is(OmitUint(val1).GreaterThan(2))
 	assert.False(t, v.Valid())
 	assert.Equal(t,
 		"Value 0 must be greater than \"2\"",
 		v.Errors()["value_0"].Messages()[0])
 
-	val2 := null.Val[uint]{}
+	val2 := omit.Val[uint]{}
 	val2.Set(2)
-	v = valgo.Is(NullUint(val2).GreaterThan(3))
+	v = valgo.Is(OmitUint(val2).GreaterThan(3))
 	assert.False(t, v.Valid())
 	assert.Equal(t,
 		"Value 0 must be greater than \"3\"",
 		v.Errors()["value_0"].Messages()[0])
 
-	nullVal := null.Val[uint]{}
-	v = valgo.Is(NullUint(nullVal).GreaterThan(3))
-	assert.False(t, v.Valid())
-	assert.NotEmpty(t, v.Errors())
-
 	// Custom Type
 	type MyUint uint
-	myVal := null.Val[MyUint]{}
+	myVal := omit.Val[MyUint]{}
 	myVal.Set(MyUint(2))
-	v = valgo.Is(NullUint(myVal).GreaterThan(MyUint(2)))
+	v = valgo.Is(OmitUint(myVal).GreaterThan(MyUint(2)))
 	assert.False(t, v.Valid())
 	assert.Equal(t,
 		"Value 0 must be greater than \"2\"",
 		v.Errors()["value_0"].Messages()[0])
+
+	// Test unset value
+	unsetVal := omit.Val[uint]{}
+	v = valgo.Is(OmitUint(unsetVal).GreaterThan(2))
+	assert.False(t, v.Valid())
+	assert.NotEmpty(t, v.Errors())
 }
 
-func TestValidatorNullUintGreaterOrEqualToValid(t *testing.T) {
+func TestValidatorOmitUintGreaterOrEqualToValid(t *testing.T) {
 	var v *valgo.Validation
 
-	val1 := null.Val[uint]{}
+	val1 := omit.Val[uint]{}
 	val1.Set(2)
-	v = valgo.Is(NullUint(val1).GreaterOrEqualTo(2))
+	v = valgo.Is(OmitUint(val1).GreaterOrEqualTo(2))
 	assert.True(t, v.Valid())
 	assert.Empty(t, v.Errors())
 
-	val2 := null.Val[uint]{}
+	val2 := omit.Val[uint]{}
 	val2.Set(3)
-	v = valgo.Is(NullUint(val2).GreaterOrEqualTo(2))
+	v = valgo.Is(OmitUint(val2).GreaterOrEqualTo(2))
 	assert.True(t, v.Valid())
 	assert.Empty(t, v.Errors())
 
 	// Custom Type
 	type MyUint uint
-	myVal := null.Val[MyUint]{}
+	myVal := omit.Val[MyUint]{}
 	myVal.Set(MyUint(2))
-	v = valgo.Is(NullUint(myVal).GreaterOrEqualTo(MyUint(2)))
+	v = valgo.Is(OmitUint(myVal).GreaterOrEqualTo(MyUint(2)))
 	assert.True(t, v.Valid())
 	assert.Empty(t, v.Errors())
 }
 
-func TestValidatorNullUintGreaterOrEqualToInvalid(t *testing.T) {
+func TestValidatorOmitUintGreaterOrEqualToInvalid(t *testing.T) {
 	var v *valgo.Validation
 
-	val := null.Val[uint]{}
+	val := omit.Val[uint]{}
 	val.Set(2)
-	v = valgo.Is(NullUint(val).GreaterOrEqualTo(3))
+	v = valgo.Is(OmitUint(val).GreaterOrEqualTo(3))
 	assert.False(t, v.Valid())
 	assert.Equal(t,
 		"Value 0 must be greater than or equal to \"3\"",
 		v.Errors()["value_0"].Messages()[0])
 
-	nullVal := null.Val[uint]{}
-	v = valgo.Is(NullUint(nullVal).GreaterOrEqualTo(3))
-	assert.False(t, v.Valid())
-	assert.NotEmpty(t, v.Errors())
-
 	// Custom Type
 	type MyUint uint
-	myVal := null.Val[MyUint]{}
+	myVal := omit.Val[MyUint]{}
 	myVal.Set(MyUint(2))
-	v = valgo.Is(NullUint(myVal).GreaterOrEqualTo(MyUint(3)))
+	v = valgo.Is(OmitUint(myVal).GreaterOrEqualTo(MyUint(3)))
 	assert.False(t, v.Valid())
 	assert.Equal(t,
 		"Value 0 must be greater than or equal to \"3\"",
 		v.Errors()["value_0"].Messages()[0])
-}
 
-func TestValidatorNullUintLessThanValid(t *testing.T) {
-	var v *valgo.Validation
-
-	val := null.Val[uint]{}
-	val.Set(2)
-	v = valgo.Is(NullUint(val).LessThan(3))
-	assert.True(t, v.Valid())
-	assert.Empty(t, v.Errors())
-
-	// Custom Type
-	type MyUint uint
-	myVal := null.Val[MyUint]{}
-	myVal.Set(MyUint(2))
-	v = valgo.Is(NullUint(myVal).LessThan(MyUint(3)))
-	assert.True(t, v.Valid())
-	assert.Empty(t, v.Errors())
-}
-
-func TestValidatorNullUintLessThanInvalid(t *testing.T) {
-	var v *valgo.Validation
-
-	val1 := null.Val[uint]{}
-	val1.Set(2)
-	v = valgo.Is(NullUint(val1).LessThan(2))
-	assert.False(t, v.Valid())
-	assert.Equal(t,
-		"Value 0 must be less than \"2\"",
-		v.Errors()["value_0"].Messages()[0])
-
-	val2 := null.Val[uint]{}
-	val2.Set(3)
-	v = valgo.Is(NullUint(val2).LessThan(2))
-	assert.False(t, v.Valid())
-	assert.Equal(t,
-		"Value 0 must be less than \"2\"",
-		v.Errors()["value_0"].Messages()[0])
-
-	nullVal := null.Val[uint]{}
-	v = valgo.Is(NullUint(nullVal).LessThan(2))
+	// Test unset value
+	unsetVal := omit.Val[uint]{}
+	v = valgo.Is(OmitUint(unsetVal).GreaterOrEqualTo(2))
 	assert.False(t, v.Valid())
 	assert.NotEmpty(t, v.Errors())
+}
+
+func TestValidatorOmitUintLessThanValid(t *testing.T) {
+	var v *valgo.Validation
+
+	val := omit.Val[uint]{}
+	val.Set(2)
+	v = valgo.Is(OmitUint(val).LessThan(3))
+	assert.True(t, v.Valid())
+	assert.Empty(t, v.Errors())
 
 	// Custom Type
 	type MyUint uint
-	myVal := null.Val[MyUint]{}
+	myVal := omit.Val[MyUint]{}
 	myVal.Set(MyUint(2))
-	v = valgo.Is(NullUint(myVal).LessThan(MyUint(2)))
+	v = valgo.Is(OmitUint(myVal).LessThan(MyUint(3)))
+	assert.True(t, v.Valid())
+	assert.Empty(t, v.Errors())
+}
+
+func TestValidatorOmitUintLessThanInvalid(t *testing.T) {
+	var v *valgo.Validation
+
+	val1 := omit.Val[uint]{}
+	val1.Set(2)
+	v = valgo.Is(OmitUint(val1).LessThan(2))
 	assert.False(t, v.Valid())
 	assert.Equal(t,
 		"Value 0 must be less than \"2\"",
 		v.Errors()["value_0"].Messages()[0])
+
+	val2 := omit.Val[uint]{}
+	val2.Set(3)
+	v = valgo.Is(OmitUint(val2).LessThan(2))
+	assert.False(t, v.Valid())
+	assert.Equal(t,
+		"Value 0 must be less than \"2\"",
+		v.Errors()["value_0"].Messages()[0])
+
+	// Custom Type
+	type MyUint uint
+	myVal := omit.Val[MyUint]{}
+	myVal.Set(MyUint(2))
+	v = valgo.Is(OmitUint(myVal).LessThan(MyUint(2)))
+	assert.False(t, v.Valid())
+	assert.Equal(t,
+		"Value 0 must be less than \"2\"",
+		v.Errors()["value_0"].Messages()[0])
+
+	// Test unset value
+	unsetVal := omit.Val[uint]{}
+	v = valgo.Is(OmitUint(unsetVal).LessThan(2))
+	assert.False(t, v.Valid())
+	assert.NotEmpty(t, v.Errors())
 }
 
-func TestValidatorNullUintLessOrEqualToValid(t *testing.T) {
+func TestValidatorOmitUintLessOrEqualToValid(t *testing.T) {
 	var v *valgo.Validation
 
-	val1 := null.Val[uint]{}
+	val1 := omit.Val[uint]{}
 	val1.Set(2)
-	v = valgo.Is(NullUint(val1).LessOrEqualTo(2))
+	v = valgo.Is(OmitUint(val1).LessOrEqualTo(2))
 	assert.True(t, v.Valid())
 	assert.Empty(t, v.Errors())
 
-	val2 := null.Val[uint]{}
+	val2 := omit.Val[uint]{}
 	val2.Set(1)
-	v = valgo.Is(NullUint(val2).LessOrEqualTo(2))
+	v = valgo.Is(OmitUint(val2).LessOrEqualTo(2))
 	assert.True(t, v.Valid())
 	assert.Empty(t, v.Errors())
 
 	// Custom Type
 	type MyUint uint
-	myVal := null.Val[MyUint]{}
+	myVal := omit.Val[MyUint]{}
 	myVal.Set(MyUint(2))
-	v = valgo.Is(NullUint(myVal).LessOrEqualTo(MyUint(2)))
+	v = valgo.Is(OmitUint(myVal).LessOrEqualTo(MyUint(2)))
 	assert.True(t, v.Valid())
 	assert.Empty(t, v.Errors())
 }
 
-func TestValidatorNullUintLessOrEqualToInvalid(t *testing.T) {
+func TestValidatorOmitUintLessOrEqualToInvalid(t *testing.T) {
 	var v *valgo.Validation
 
-	val := null.Val[uint]{}
+	val := omit.Val[uint]{}
 	val.Set(3)
-	v = valgo.Is(NullUint(val).LessOrEqualTo(2))
+	v = valgo.Is(OmitUint(val).LessOrEqualTo(2))
 	assert.False(t, v.Valid())
 	assert.Equal(t,
 		"Value 0 must be less than or equal to \"2\"",
 		v.Errors()["value_0"].Messages()[0])
 
-	nullVal := null.Val[uint]{}
-	v = valgo.Is(NullUint(nullVal).LessOrEqualTo(2))
+	// Custom Type
+	type MyUint uint
+	myVal := omit.Val[MyUint]{}
+	myVal.Set(MyUint(3))
+	v = valgo.Is(OmitUint(myVal).LessOrEqualTo(MyUint(2)))
+	assert.False(t, v.Valid())
+	assert.Equal(t,
+		"Value 0 must be less than or equal to \"2\"",
+		v.Errors()["value_0"].Messages()[0])
+
+	// Test unset value
+	unsetVal := omit.Val[uint]{}
+	v = valgo.Is(OmitUint(unsetVal).LessOrEqualTo(2))
 	assert.False(t, v.Valid())
 	assert.NotEmpty(t, v.Errors())
-
-	// Custom Type
-	type MyUint uint
-	myVal := null.Val[MyUint]{}
-	myVal.Set(MyUint(3))
-	v = valgo.Is(NullUint(myVal).LessOrEqualTo(MyUint(2)))
-	assert.False(t, v.Valid())
-	assert.Equal(t,
-		"Value 0 must be less than or equal to \"2\"",
-		v.Errors()["value_0"].Messages()[0])
 }
 
-func TestValidatorNullUintBetweenValid(t *testing.T) {
+func TestValidatorOmitUintBetweenValid(t *testing.T) {
 	var v *valgo.Validation
 
-	val1 := null.Val[uint]{}
+	val1 := omit.Val[uint]{}
 	val1.Set(2)
-	v = valgo.Is(NullUint(val1).Between(2, 6))
+	v = valgo.Is(OmitUint(val1).Between(2, 6))
 	assert.True(t, v.Valid())
 	assert.Empty(t, v.Errors())
 
-	val2 := null.Val[uint]{}
+	val2 := omit.Val[uint]{}
 	val2.Set(4)
-	v = valgo.Is(NullUint(val2).Between(2, 6))
+	v = valgo.Is(OmitUint(val2).Between(2, 6))
 	assert.True(t, v.Valid())
 	assert.Empty(t, v.Errors())
 
-	val3 := null.Val[uint]{}
+	val3 := omit.Val[uint]{}
 	val3.Set(6)
-	v = valgo.Is(NullUint(val3).Between(2, 6))
+	v = valgo.Is(OmitUint(val3).Between(2, 6))
 	assert.True(t, v.Valid())
 	assert.Empty(t, v.Errors())
 
 	// Custom Type
 	type MyUint uint
-	myVal1 := null.Val[MyUint]{}
+	myVal1 := omit.Val[MyUint]{}
 	myVal1.Set(MyUint(2))
 	myVal2 := MyUint(2)
 	myVal3 := MyUint(6)
-	v = valgo.Is(NullUint(myVal1).Between(myVal2, myVal3))
+	v = valgo.Is(OmitUint(myVal1).Between(myVal2, myVal3))
 	assert.True(t, v.Valid())
 	assert.Empty(t, v.Errors())
 }
 
-func TestValidatorNullUintBetweenInvalid(t *testing.T) {
+func TestValidatorOmitUintBetweenInvalid(t *testing.T) {
 	var v *valgo.Validation
 
-	val1 := null.Val[uint]{}
+	val1 := omit.Val[uint]{}
 	val1.Set(2)
-	v = valgo.Is(NullUint(val1).Between(3, 6))
+	v = valgo.Is(OmitUint(val1).Between(3, 6))
 	assert.False(t, v.Valid())
 	assert.Equal(t,
 		"Value 0 must be between \"3\" and \"6\"",
 		v.Errors()["value_0"].Messages()[0])
 
-	val2 := null.Val[uint]{}
+	val2 := omit.Val[uint]{}
 	val2.Set(7)
-	v = valgo.Is(NullUint(val2).Between(3, 6))
+	v = valgo.Is(OmitUint(val2).Between(3, 6))
 	assert.False(t, v.Valid())
 	assert.Equal(t,
 		"Value 0 must be between \"3\" and \"6\"",
 		v.Errors()["value_0"].Messages()[0])
-
-	nullVal := null.Val[uint]{}
-	v = valgo.Is(NullUint(nullVal).Between(3, 6))
-	assert.False(t, v.Valid())
-	assert.NotEmpty(t, v.Errors())
 
 	// Custom Type
 	type MyUint uint
-	myVal1 := null.Val[MyUint]{}
+	myVal1 := omit.Val[MyUint]{}
 	myVal1.Set(MyUint(2))
 	myVal2 := MyUint(3)
 	myVal3 := MyUint(6)
-	v = valgo.Is(NullUint(myVal1).Between(myVal2, myVal3))
+	v = valgo.Is(OmitUint(myVal1).Between(myVal2, myVal3))
 	assert.False(t, v.Valid())
 	assert.Equal(t,
 		"Value 0 must be between \"3\" and \"6\"",
 		v.Errors()["value_0"].Messages()[0])
-}
 
-func TestValidatorNullUintZeroValid(t *testing.T) {
-	var v *valgo.Validation
-
-	val := null.Val[uint]{}
-	val.Set(0)
-	v = valgo.Is(NullUint(val).Zero())
-	assert.True(t, v.Valid())
-	assert.Empty(t, v.Errors())
-
-	// Custom Type
-	type MyUint uint
-	myVal := null.Val[MyUint]{}
-	myVal.Set(MyUint(0))
-	v = valgo.Is(NullUint(myVal).Zero())
-	assert.True(t, v.Valid())
-	assert.Empty(t, v.Errors())
-}
-
-func TestValidatorNullUintZeroInvalid(t *testing.T) {
-	var v *valgo.Validation
-
-	val := null.Val[uint]{}
-	val.Set(1)
-	v = valgo.Is(NullUint(val).Zero())
-	assert.False(t, v.Valid())
-	assert.Equal(t,
-		"Value 0 must be zero",
-		v.Errors()["value_0"].Messages()[0])
-
-	nullVal := null.Val[uint]{}
-	v = valgo.Is(NullUint(nullVal).Zero())
+	// Test unset value
+	unsetVal := omit.Val[uint]{}
+	v = valgo.Is(OmitUint(unsetVal).Between(3, 6))
 	assert.False(t, v.Valid())
 	assert.NotEmpty(t, v.Errors())
-
-	// Custom Type
-	type MyUint uint
-	myVal := null.Val[MyUint]{}
-	myVal.Set(MyUint(1))
-	v = valgo.Is(NullUint(myVal).Zero())
-	assert.False(t, v.Valid())
-	assert.Equal(t,
-		"Value 0 must be zero",
-		v.Errors()["value_0"].Messages()[0])
 }
 
-func TestValidatorNullUintZeroOrNilValid(t *testing.T) {
+func TestValidatorOmitUintZeroValid(t *testing.T) {
 	var v *valgo.Validation
 
-	val1 := null.Val[uint]{}
-	val1.Set(0)
-	v = valgo.Is(NullUint(val1).ZeroOrNil())
-	assert.True(t, v.Valid())
-	assert.Empty(t, v.Errors())
-
-	nullVal := null.Val[uint]{}
-	v = valgo.Is(NullUint(nullVal).ZeroOrNil())
+	val := omit.Val[uint]{}
+	val.Set(0)
+	v = valgo.Is(OmitUint(val).Zero())
 	assert.True(t, v.Valid())
 	assert.Empty(t, v.Errors())
 
 	// Custom Type
 	type MyUint uint
-	myVal := null.Val[MyUint]{}
+	myVal := omit.Val[MyUint]{}
 	myVal.Set(MyUint(0))
-	v = valgo.Is(NullUint(myVal).ZeroOrNil())
+	v = valgo.Is(OmitUint(myVal).Zero())
 	assert.True(t, v.Valid())
 	assert.Empty(t, v.Errors())
 }
 
-func TestValidatorNullUintZeroOrNilInvalid(t *testing.T) {
+func TestValidatorOmitUintZeroInvalid(t *testing.T) {
 	var v *valgo.Validation
 
-	val := null.Val[uint]{}
+	val := omit.Val[uint]{}
 	val.Set(1)
-	v = valgo.Is(NullUint(val).ZeroOrNil())
+	v = valgo.Is(OmitUint(val).Zero())
 	assert.False(t, v.Valid())
 	assert.Equal(t,
 		"Value 0 must be zero",
@@ -459,72 +415,120 @@ func TestValidatorNullUintZeroOrNilInvalid(t *testing.T) {
 
 	// Custom Type
 	type MyUint uint
-	myVal := null.Val[MyUint]{}
+	myVal := omit.Val[MyUint]{}
 	myVal.Set(MyUint(1))
-	v = valgo.Is(NullUint(myVal).ZeroOrNil())
+	v = valgo.Is(OmitUint(myVal).Zero())
+	assert.False(t, v.Valid())
+	assert.Equal(t,
+		"Value 0 must be zero",
+		v.Errors()["value_0"].Messages()[0])
+
+	// Test unset value
+	unsetVal := omit.Val[uint]{}
+	v = valgo.Is(OmitUint(unsetVal).Zero())
+	assert.False(t, v.Valid())
+	assert.NotEmpty(t, v.Errors())
+}
+
+func TestValidatorOmitUintZeroOrUnsetValid(t *testing.T) {
+	var v *valgo.Validation
+
+	val1 := omit.Val[uint]{}
+	val1.Set(0)
+	v = valgo.Is(OmitUint(val1).ZeroOrUnset())
+	assert.True(t, v.Valid())
+	assert.Empty(t, v.Errors())
+
+	unsetVal := omit.Val[uint]{}
+	v = valgo.Is(OmitUint(unsetVal).ZeroOrUnset())
+	assert.True(t, v.Valid())
+	assert.Empty(t, v.Errors())
+
+	// Custom Type
+	type MyUint uint
+	myVal := omit.Val[MyUint]{}
+	myVal.Set(MyUint(0))
+	v = valgo.Is(OmitUint(myVal).ZeroOrUnset())
+	assert.True(t, v.Valid())
+	assert.Empty(t, v.Errors())
+}
+
+func TestValidatorOmitUintZeroOrUnsetInvalid(t *testing.T) {
+	var v *valgo.Validation
+
+	val := omit.Val[uint]{}
+	val.Set(1)
+	v = valgo.Is(OmitUint(val).ZeroOrUnset())
+	assert.False(t, v.Valid())
+	assert.Equal(t,
+		"Value 0 must be zero",
+		v.Errors()["value_0"].Messages()[0])
+
+	// Custom Type
+	type MyUint uint
+	myVal := omit.Val[MyUint]{}
+	myVal.Set(MyUint(1))
+	v = valgo.Is(OmitUint(myVal).ZeroOrUnset())
 	assert.False(t, v.Valid())
 	assert.Equal(t,
 		"Value 0 must be zero",
 		v.Errors()["value_0"].Messages()[0])
 }
 
-func TestValidatorNullUintPositiveValid(t *testing.T) {
-	var v *valgo.Validation
-
-	val := null.Val[uint]{}
+func TestValidatorOmitUintPositiveValid(t *testing.T) {
+	val := omit.Val[uint]{}
 	val.Set(1)
-	v = valgo.Is(NullUint(val).Positive())
+	v := valgo.Is(OmitUint(val).Positive())
 	assert.True(t, v.Valid())
 	assert.Empty(t, v.Errors())
 }
 
-func TestValidatorNullUintPositiveInvalid(t *testing.T) {
-	var v *valgo.Validation
-
-	val1 := null.Val[uint]{}
+func TestValidatorOmitUintPositiveInvalid(t *testing.T) {
+	val1 := omit.Val[uint]{}
 	val1.Set(0)
-	v = valgo.Is(NullUint(val1).Positive())
+	v := valgo.Is(OmitUint(val1).Positive())
 	assert.False(t, v.Valid())
 	assert.Equal(t,
 		"Value 0 must be positive",
 		v.Errors()["value_0"].Messages()[0])
 
-	nullVal := null.Val[uint]{}
-	v = valgo.Is(NullUint(nullVal).Positive())
+	// Test unset value
+	unsetVal := omit.Val[uint]{}
+	v = valgo.Is(OmitUint(unsetVal).Positive())
 	assert.False(t, v.Valid())
 	assert.NotEmpty(t, v.Errors())
 }
 
-func TestValidatorNullUintPassingValid(t *testing.T) {
+func TestValidatorOmitUintPassingValid(t *testing.T) {
 	var v *valgo.Validation
 
-	val := null.Val[uint]{}
-	val.Set(2)
-	v = valgo.Is(NullUint(val).Passing(func(v null.Val[uint]) bool {
+	val := omit.Val[uint]{}
+	val.Set(1)
+	v = valgo.Is(OmitUint(val).Passing(func(v omit.Val[uint]) bool {
 		val, ok := v.Get()
-		return ok && val == 2
+		return ok && val == 1
 	}))
 	assert.True(t, v.Valid())
 	assert.Empty(t, v.Errors())
 
 	// Custom Type
 	type MyUint uint
-	myVal := null.Val[MyUint]{}
-	myVal.Set(MyUint(2))
-	v = valgo.Is(NullUint(myVal).Passing(func(v null.Val[MyUint]) bool {
+	myVal := omit.Val[MyUint]{}
+	myVal.Set(MyUint(1))
+	v = valgo.Is(OmitUint(myVal).Passing(func(v omit.Val[MyUint]) bool {
 		val, ok := v.Get()
-		return ok && val == 2
+		return ok && val == 1
 	}))
 	assert.True(t, v.Valid())
 	assert.Empty(t, v.Errors())
 }
 
-func TestValidatorNullUintPassingInvalid(t *testing.T) {
+func TestValidatorOmitUintPassingInvalid(t *testing.T) {
 	var v *valgo.Validation
 
-	val := null.Val[uint]{}
+	val := omit.Val[uint]{}
 	val.Set(1)
-	v = valgo.Is(NullUint(val).Passing(func(v null.Val[uint]) bool {
+	v = valgo.Is(OmitUint(val).Passing(func(v omit.Val[uint]) bool {
 		val, ok := v.Get()
 		return ok && val == 2
 	}))
@@ -533,200 +537,206 @@ func TestValidatorNullUintPassingInvalid(t *testing.T) {
 		"Value 0 is not valid",
 		v.Errors()["value_0"].Messages()[0])
 
-	nullVal := null.Val[uint]{}
-	v = valgo.Is(NullUint(nullVal).Passing(func(v null.Val[uint]) bool {
+	// Custom Type
+	type MyUint uint
+	myVal := omit.Val[MyUint]{}
+	myVal.Set(MyUint(1))
+	v = valgo.Is(OmitUint(myVal).Passing(func(v omit.Val[MyUint]) bool {
+		val, ok := v.Get()
+		return ok && val == 2
+	}))
+	assert.False(t, v.Valid())
+	assert.Equal(t,
+		"Value 0 is not valid",
+		v.Errors()["value_0"].Messages()[0])
+
+	// Test unset value
+	unsetVal := omit.Val[uint]{}
+	v = valgo.Is(OmitUint(unsetVal).Passing(func(v omit.Val[uint]) bool {
 		val, ok := v.Get()
 		return ok && val == 1
 	}))
 	assert.False(t, v.Valid())
 	assert.NotEmpty(t, v.Errors())
-
-	// Custom Type
-	type MyUint uint
-	myVal := null.Val[MyUint]{}
-	myVal.Set(MyUint(1))
-	v = valgo.Is(NullUint(myVal).Passing(func(v null.Val[MyUint]) bool {
-		val, ok := v.Get()
-		return ok && val == 2
-	}))
-	assert.False(t, v.Valid())
-	assert.Equal(t,
-		"Value 0 is not valid",
-		v.Errors()["value_0"].Messages()[0])
 }
 
-func TestValidatorNullUintInSliceValid(t *testing.T) {
+func TestValidatorOmitUintInSliceValid(t *testing.T) {
 	var v *valgo.Validation
 
-	val := null.Val[uint]{}
+	val := omit.Val[uint]{}
 	val.Set(2)
-	v = valgo.Is(NullUint(val).InSlice([]uint{1, 2, 3}))
+	v = valgo.Is(OmitUint(val).InSlice([]uint{1, 2, 3}))
 	assert.True(t, v.Valid())
 	assert.Empty(t, v.Errors())
 
 	// Custom Type
 	type MyUint uint
-	myVal := null.Val[MyUint]{}
+	myVal := omit.Val[MyUint]{}
 	myVal.Set(MyUint(2))
-	v = valgo.Is(NullUint(myVal).InSlice([]MyUint{1, 2, 3}))
+	v = valgo.Is(OmitUint(myVal).InSlice([]MyUint{1, 2, 3}))
 	assert.True(t, v.Valid())
 	assert.Empty(t, v.Errors())
 }
 
-func TestValidatorNullUintInSliceInvalid(t *testing.T) {
+func TestValidatorOmitUintInSliceInvalid(t *testing.T) {
 	var v *valgo.Validation
 
-	val := null.Val[uint]{}
-	val.Set(1)
-	v = valgo.Is(NullUint(val).InSlice([]uint{2, 3, 4}))
+	val := omit.Val[uint]{}
+	val.Set(4)
+	v = valgo.Is(OmitUint(val).InSlice([]uint{1, 2, 3}))
 	assert.False(t, v.Valid())
 	assert.Equal(t,
 		"Value 0 is not valid",
 		v.Errors()["value_0"].Messages()[0])
 
-	nullVal := null.Val[uint]{}
-	v = valgo.Is(NullUint(nullVal).InSlice([]uint{2, 3, 4}))
+	// Custom Type
+	type MyUint uint
+	myVal := omit.Val[MyUint]{}
+	myVal.Set(MyUint(4))
+	v = valgo.Is(OmitUint(myVal).InSlice([]MyUint{1, 2, 3}))
+	assert.False(t, v.Valid())
+	assert.Equal(t,
+		"Value 0 is not valid",
+		v.Errors()["value_0"].Messages()[0])
+
+	// Test unset value
+	unsetVal := omit.Val[uint]{}
+	v = valgo.Is(OmitUint(unsetVal).InSlice([]uint{1, 2, 3}))
 	assert.False(t, v.Valid())
 	assert.NotEmpty(t, v.Errors())
-
-	// Custom Type
-	type MyUint uint
-	myVal := null.Val[MyUint]{}
-	myVal.Set(MyUint(1))
-	v = valgo.Is(NullUint(myVal).InSlice([]MyUint{2, 3, 4}))
-	assert.False(t, v.Valid())
-	assert.Equal(t,
-		"Value 0 is not valid",
-		v.Errors()["value_0"].Messages()[0])
 }
 
-func TestValidatorNullUintNilIsValid(t *testing.T) {
+func TestValidatorOmitUintSetValid(t *testing.T) {
 	var v *valgo.Validation
 
-	nullVal := null.Val[uint]{}
-	v = valgo.Is(NullUint(nullVal).Nil())
-	assert.True(t, v.Valid())
-	assert.Empty(t, v.Errors())
-
-	// Custom Type
-	type MyUint uint
-	myNullVal := null.Val[MyUint]{}
-	v = valgo.Is(NullUint(myNullVal).Nil())
-	assert.True(t, v.Valid())
-	assert.Empty(t, v.Errors())
-}
-
-func TestValidatorNullUintNilIsInvalid(t *testing.T) {
-	var v *valgo.Validation
-
-	val := null.Val[uint]{}
+	val := omit.Val[uint]{}
 	val.Set(1)
-	v = valgo.Is(NullUint(val).Nil())
-	assert.False(t, v.Valid())
-	assert.Equal(t,
-		"Value 0 must be nil",
-		v.Errors()["value_0"].Messages()[0])
-
-	// Custom Type
-	type MyUint uint
-	myVal := null.Val[MyUint]{}
-	myVal.Set(MyUint(1))
-	v = valgo.Is(NullUint(myVal).Nil())
-	assert.False(t, v.Valid())
-	assert.Equal(t,
-		"Value 0 must be nil",
-		v.Errors()["value_0"].Messages()[0])
+	v = valgo.Is(OmitUint(val).Set())
+	assert.True(t, v.Valid())
+	assert.Empty(t, v.Errors())
 }
 
-func TestValidatorNullUintOrOperatorWithIs(t *testing.T) {
+func TestValidatorOmitUintSetInvalid(t *testing.T) {
+	var v *valgo.Validation
+
+	unsetVal := omit.Val[uint]{}
+	v = valgo.Is(OmitUint(unsetVal).Set())
+	assert.False(t, v.Valid())
+	assert.NotEmpty(t, v.Errors())
+}
+
+func TestValidatorOmitUintOrOperatorWithIs(t *testing.T) {
 	var v *valgo.Validation
 
 	var _true = true
 	var _false = false
 
-	val1 := null.Val[uint]{}
-	val1.Set(1)
-
 	// Testing Or operation with two valid conditions
-	v = valgo.Is(NullUint(val1).EqualTo(uint(1)).Or().EqualTo(uint(1)))
+	val1 := omit.Val[uint]{}
+	val1.Set(1)
+	v = valgo.Is(OmitUint(val1).EqualTo(uint(1)).Or().EqualTo(uint(1)))
 	assert.True(t, v.Valid())
 	assert.Equal(t, _true || true, v.Valid())
 	assert.Empty(t, v.Errors())
 
 	// Testing Or operation with left invalid and right valid conditions
-	v = valgo.Is(NullUint(val1).EqualTo(uint(0)).Or().EqualTo(uint(1)))
+	val2 := omit.Val[uint]{}
+	val2.Set(1)
+	v = valgo.Is(OmitUint(val2).EqualTo(uint(0)).Or().EqualTo(uint(1)))
 	assert.True(t, v.Valid())
 	assert.Equal(t, false || true, v.Valid())
 	assert.Empty(t, v.Errors())
 
 	// Testing Or operation with left valid and right invalid conditions
-	v = valgo.Is(NullUint(val1).EqualTo(uint(1)).Or().EqualTo(uint(0)))
+	val3 := omit.Val[uint]{}
+	val3.Set(1)
+	v = valgo.Is(OmitUint(val3).EqualTo(uint(1)).Or().EqualTo(uint(0)))
 	assert.True(t, v.Valid())
 	assert.Equal(t, true || false, v.Valid())
 	assert.Empty(t, v.Errors())
 
 	// Testing Or operation with two invalid conditions
-	v = valgo.Is(NullUint(val1).EqualTo(uint(0)).Or().EqualTo(uint(0)))
+	val4 := omit.Val[uint]{}
+	val4.Set(1)
+	v = valgo.Is(OmitUint(val4).EqualTo(uint(0)).Or().EqualTo(uint(0)))
 	assert.False(t, v.Valid())
 	assert.Equal(t, _false || false, v.Valid())
 	assert.NotEmpty(t, v.Errors())
 
 	// Testing And operation (default when no Or() function is used) with left valid and right invalid conditions
-	v = valgo.Is(NullUint(val1).EqualTo(uint(1)).EqualTo(uint(0)))
+	val5 := omit.Val[uint]{}
+	val5.Set(1)
+	v = valgo.Is(OmitUint(val5).EqualTo(uint(1)).EqualTo(uint(0)))
 	assert.False(t, v.Valid())
 	assert.Equal(t, true && false, v.Valid())
 	assert.NotEmpty(t, v.Errors())
 
 	// Testing combination of Not and Or operators with left valid and right invalid conditions
-	v = valgo.Is(NullUint(val1).Not().EqualTo(uint(0)).Or().EqualTo(uint(0)))
+	val6 := omit.Val[uint]{}
+	val6.Set(1)
+	v = valgo.Is(OmitUint(val6).Not().EqualTo(uint(0)).Or().EqualTo(uint(0)))
 	assert.True(t, v.Valid())
 	assert.Equal(t, !false || false, v.Valid())
 	assert.Empty(t, v.Errors())
 
 	// Testing combination of Not and Or operators with left invalid and right valid conditions
-	v = valgo.Is(NullUint(val1).Not().EqualTo(uint(1)).Or().EqualTo(uint(1)))
+	val7 := omit.Val[uint]{}
+	val7.Set(1)
+	v = valgo.Is(OmitUint(val7).Not().EqualTo(uint(1)).Or().EqualTo(uint(1)))
 	assert.True(t, v.Valid())
 	assert.Equal(t, !true || true, v.Valid())
 	assert.Empty(t, v.Errors())
 
 	// Testing multiple Or operations in sequence with the first condition being valid
-	v = valgo.Is(NullUint(val1).EqualTo(uint(1)).Or().EqualTo(uint(0)).Or().EqualTo(uint(0)))
+	val8 := omit.Val[uint]{}
+	val8.Set(1)
+	v = valgo.Is(OmitUint(val8).EqualTo(uint(1)).Or().EqualTo(uint(0)).Or().EqualTo(uint(0)))
 	assert.True(t, v.Valid())
 	assert.Equal(t, true || _false || false, v.Valid())
 	assert.Empty(t, v.Errors())
 
 	// Testing multiple Or operations in sequence with the last condition being valid
-	v = valgo.Is(NullUint(val1).EqualTo(uint(0)).Or().EqualTo(uint(0)).Or().EqualTo(uint(1)))
+	val9 := omit.Val[uint]{}
+	val9.Set(1)
+	v = valgo.Is(OmitUint(val9).EqualTo(uint(0)).Or().EqualTo(uint(0)).Or().EqualTo(uint(1)))
 	assert.True(t, v.Valid())
 	assert.Equal(t, _false || false || true, v.Valid())
 	assert.Empty(t, v.Errors())
 
 	// Testing invalid Or operation then valid And operation
-	v = valgo.Is(NullUint(val1).EqualTo(uint(0)).Or().EqualTo(uint(1)).EqualTo(uint(1)))
+	val10 := omit.Val[uint]{}
+	val10.Set(1)
+	v = valgo.Is(OmitUint(val10).EqualTo(uint(0)).Or().EqualTo(uint(1)).EqualTo(uint(1)))
 	assert.True(t, v.Valid())
 	assert.Equal(t, false || _true && true, v.Valid())
 	assert.Empty(t, v.Errors())
 
 	// Testing valid Or operation then invalid And operation
-	v = valgo.Is(NullUint(val1).EqualTo(uint(0)).Or().EqualTo(uint(1)).EqualTo(uint(0)))
+	val11 := omit.Val[uint]{}
+	val11.Set(1)
+	v = valgo.Is(OmitUint(val11).EqualTo(uint(0)).Or().EqualTo(uint(1)).EqualTo(uint(0)))
 	assert.False(t, v.Valid())
 	assert.Equal(t, false || true && false, v.Valid())
 	assert.NotEmpty(t, v.Errors())
 
 	// Testing valid And operation then invalid Or operation
-	v = valgo.Is(NullUint(val1).EqualTo(uint(1)).EqualTo(uint(1)).Or().EqualTo(uint(0)))
+	val12 := omit.Val[uint]{}
+	val12.Set(1)
+	v = valgo.Is(OmitUint(val12).EqualTo(uint(1)).EqualTo(uint(1)).Or().EqualTo(uint(0)))
 	assert.True(t, v.Valid())
 	assert.Equal(t, _true && true || false, v.Valid())
 	assert.Empty(t, v.Errors())
 
 	// Testing invalid And operation then valid Or operation
-	v = valgo.Is(NullUint(val1).EqualTo(uint(1)).EqualTo(uint(0)).Or().EqualTo(uint(1)))
+	val13 := omit.Val[uint]{}
+	val13.Set(1)
+	v = valgo.Is(OmitUint(val13).EqualTo(uint(1)).EqualTo(uint(0)).Or().EqualTo(uint(1)))
 	assert.True(t, v.Valid())
 	assert.Equal(t, true && false || true, v.Valid())
 	assert.Empty(t, v.Errors())
 }
 
-func TestValidatorNullUintOrOperatorWithCheck(t *testing.T) {
+func TestValidatorOmitUintOrOperatorWithCheck(t *testing.T) {
 	var v *valgo.Validation
 
 	// Check are Non-Short-circuited operations
@@ -734,83 +744,106 @@ func TestValidatorNullUintOrOperatorWithCheck(t *testing.T) {
 	var _true = true
 	var _false = false
 
-	val1 := null.Val[uint]{}
-	val1.Set(1)
-
 	// Testing Or operation with two valid conditions
-	v = valgo.Check(NullUint(val1).EqualTo(uint(1)).Or().EqualTo(uint(1)))
+	val1 := omit.Val[uint]{}
+	val1.Set(1)
+	v = valgo.Check(OmitUint(val1).EqualTo(uint(1)).Or().EqualTo(uint(1)))
 	assert.True(t, v.Valid())
 	assert.Equal(t, _true || true, v.Valid())
 	assert.Empty(t, v.Errors())
 
 	// Testing Or operation with left invalid and right valid conditions
-	v = valgo.Check(NullUint(val1).EqualTo(uint(0)).Or().EqualTo(uint(1)))
+	val2 := omit.Val[uint]{}
+	val2.Set(1)
+	v = valgo.Check(OmitUint(val2).EqualTo(uint(0)).Or().EqualTo(uint(1)))
 	assert.True(t, v.Valid())
 	assert.Equal(t, false || true, v.Valid())
 	assert.Empty(t, v.Errors())
 
 	// Testing Or operation with left valid and right invalid conditions
-	v = valgo.Check(NullUint(val1).EqualTo(uint(1)).Or().EqualTo(uint(0)))
+	val3 := omit.Val[uint]{}
+	val3.Set(1)
+	v = valgo.Check(OmitUint(val3).EqualTo(uint(1)).Or().EqualTo(uint(0)))
 	assert.True(t, v.Valid())
 	assert.Equal(t, true || false, v.Valid())
 	assert.Empty(t, v.Errors())
 
 	// Testing Or operation with two invalid conditions
-	v = valgo.Check(NullUint(val1).EqualTo(uint(0)).Or().EqualTo(uint(0)))
+	val4 := omit.Val[uint]{}
+	val4.Set(1)
+	v = valgo.Check(OmitUint(val4).EqualTo(uint(0)).Or().EqualTo(uint(0)))
 	assert.False(t, v.Valid())
 	assert.Equal(t, _false || false, v.Valid())
 	assert.NotEmpty(t, v.Errors())
 
 	// Testing And operation (default when no Or() function is used) with left valid and right invalid conditions
-	v = valgo.Check(NullUint(val1).EqualTo(uint(1)).EqualTo(uint(0)))
+	val5 := omit.Val[uint]{}
+	val5.Set(1)
+	v = valgo.Check(OmitUint(val5).EqualTo(uint(1)).EqualTo(uint(0)))
 	assert.False(t, v.Valid())
 	assert.Equal(t, true && false, v.Valid())
 	assert.NotEmpty(t, v.Errors())
 
 	// Testing combination of Not and Or operators with left valid and right invalid conditions
-	v = valgo.Check(NullUint(val1).Not().EqualTo(uint(0)).Or().EqualTo(uint(0)))
+	val6 := omit.Val[uint]{}
+	val6.Set(1)
+	v = valgo.Check(OmitUint(val6).Not().EqualTo(uint(0)).Or().EqualTo(uint(0)))
 	assert.True(t, v.Valid())
 	assert.Equal(t, !false || false, v.Valid())
 	assert.Empty(t, v.Errors())
 
 	// Testing combination of Not and Or operators with left invalid and right valid conditions
-	v = valgo.Check(NullUint(val1).Not().EqualTo(uint(1)).Or().EqualTo(uint(1)))
+	val7 := omit.Val[uint]{}
+	val7.Set(1)
+	v = valgo.Check(OmitUint(val7).Not().EqualTo(uint(1)).Or().EqualTo(uint(1)))
 	assert.True(t, v.Valid())
 	assert.Equal(t, !true || true, v.Valid())
 	assert.Empty(t, v.Errors())
 
 	// Testing multiple Or operations in sequence with the first condition being valid
-	v = valgo.Check(NullUint(val1).EqualTo(uint(1)).Or().EqualTo(uint(0)).Or().EqualTo(uint(0)))
+	val8 := omit.Val[uint]{}
+	val8.Set(1)
+	v = valgo.Check(OmitUint(val8).EqualTo(uint(1)).Or().EqualTo(uint(0)).Or().EqualTo(uint(0)))
 	assert.True(t, v.Valid())
 	assert.Equal(t, true || _false || false, v.Valid())
 	assert.Empty(t, v.Errors())
 
 	// Testing multiple Or operations in sequence with the last condition being valid
-	v = valgo.Check(NullUint(val1).EqualTo(uint(0)).Or().EqualTo(uint(0)).Or().EqualTo(uint(1)))
+	val9 := omit.Val[uint]{}
+	val9.Set(1)
+	v = valgo.Check(OmitUint(val9).EqualTo(uint(0)).Or().EqualTo(uint(0)).Or().EqualTo(uint(1)))
 	assert.True(t, v.Valid())
 	assert.Equal(t, _false || false || true, v.Valid())
 	assert.Empty(t, v.Errors())
 
 	// Testing invalid Or operation then valid And operation
-	v = valgo.Check(NullUint(val1).EqualTo(uint(0)).Or().EqualTo(uint(1)).EqualTo(uint(1)))
+	val10 := omit.Val[uint]{}
+	val10.Set(1)
+	v = valgo.Check(OmitUint(val10).EqualTo(uint(0)).Or().EqualTo(uint(1)).EqualTo(uint(1)))
 	assert.True(t, v.Valid())
 	assert.Equal(t, false || _true && true, v.Valid())
 	assert.Empty(t, v.Errors())
 
 	// Testing valid Or operation then invalid And operation
-	v = valgo.Check(NullUint(val1).EqualTo(uint(0)).Or().EqualTo(uint(1)).EqualTo(uint(0)))
+	val11 := omit.Val[uint]{}
+	val11.Set(1)
+	v = valgo.Check(OmitUint(val11).EqualTo(uint(0)).Or().EqualTo(uint(1)).EqualTo(uint(0)))
 	assert.False(t, v.Valid())
 	assert.Equal(t, false || true && false, v.Valid())
 	assert.NotEmpty(t, v.Errors())
 
 	// Testing valid And operation then invalid Or operation
-	v = valgo.Check(NullUint(val1).EqualTo(uint(1)).EqualTo(uint(1)).Or().EqualTo(uint(0)))
+	val12 := omit.Val[uint]{}
+	val12.Set(1)
+	v = valgo.Check(OmitUint(val12).EqualTo(uint(1)).EqualTo(uint(1)).Or().EqualTo(uint(0)))
 	assert.True(t, v.Valid())
 	assert.Equal(t, _true && true || false, v.Valid())
 	assert.Empty(t, v.Errors())
 
 	// Testing invalid And operation then valid Or operation
-	v = valgo.Check(NullUint(val1).EqualTo(uint(1)).EqualTo(uint(0)).Or().EqualTo(uint(1)))
+	val13 := omit.Val[uint]{}
+	val13.Set(1)
+	v = valgo.Check(OmitUint(val13).EqualTo(uint(1)).EqualTo(uint(0)).Or().EqualTo(uint(1)))
 	assert.True(t, v.Valid())
 	assert.Equal(t, true && false || true, v.Valid())
 	assert.Empty(t, v.Errors())

@@ -477,3 +477,127 @@ func TestValidatorOmitBooleanOrOperatorWithCheck(t *testing.T) {
 	assert.Equal(t, true && false || true, v.Valid())
 	assert.Empty(t, v.Errors())
 }
+
+func TestValidatorOmitBooleanOrElseOperatorWithIs(t *testing.T) {
+	var v *valgo.Validation
+
+	var _true = true
+	var _false = false
+
+	val := omit.Val[bool]{}
+	val.Set(true)
+
+	// Testing OrElse operation with left valid (short-circuits, right not evaluated)
+	v = valgo.Is(OmitBoolean(val).EqualTo(true).OrElse().EqualTo(false))
+	assert.True(t, v.Valid())
+	assert.Equal(t, _true, v.Valid())
+	assert.Empty(t, v.Errors())
+
+	// Testing OrElse operation with left invalid (right is evaluated and passes)
+	v = valgo.Is(OmitBoolean(val).EqualTo(false).OrElse().EqualTo(true))
+	assert.True(t, v.Valid())
+	assert.Equal(t, false || _true, v.Valid())
+	assert.Empty(t, v.Errors())
+
+	// Testing OrElse operation with both invalid
+	v = valgo.Is(OmitBoolean(val).EqualTo(false).OrElse().EqualTo(false))
+	assert.False(t, v.Valid())
+	assert.Equal(t, _false || false, v.Valid())
+	assert.NotEmpty(t, v.Errors())
+
+	// Testing OrElse with Unset (left succeeds, short-circuits)
+	unsetVal := omit.Val[bool]{}
+	v = valgo.Is(OmitBoolean(unsetVal).Not().Set().OrElse().EqualTo(true))
+	assert.True(t, v.Valid())
+	assert.Equal(t, _true, v.Valid())
+	assert.Empty(t, v.Errors())
+
+	// Testing OrElse with Unset (left fails, right is evaluated)
+	val2 := omit.Val[bool]{}
+	val2.Set(true)
+	v = valgo.Is(OmitBoolean(val2).Not().Set().OrElse().EqualTo(true))
+	assert.True(t, v.Valid())
+	assert.Equal(t, false || _true, v.Valid())
+	assert.Empty(t, v.Errors())
+
+	// Testing OrElse precedence: A.OrElse().B.C == A OR (B AND C)
+	v = valgo.Is(OmitBoolean(val).EqualTo(true).OrElse().EqualTo(true).EqualTo(true))
+	assert.True(t, v.Valid())
+	assert.Equal(t, _true, v.Valid())
+	assert.Empty(t, v.Errors())
+
+	// Testing OrElse precedence: A.OrElse().B.C (A fails, B AND C evaluated)
+	v = valgo.Is(OmitBoolean(val).EqualTo(false).OrElse().EqualTo(true).EqualTo(true))
+	assert.True(t, v.Valid())
+	assert.Equal(t, false || (_true && true), v.Valid())
+	assert.Empty(t, v.Errors())
+
+	// Testing OrElse precedence: A.OrElse().B.C (A fails, B AND C fails)
+	v = valgo.Is(OmitBoolean(val).EqualTo(false).OrElse().EqualTo(true).EqualTo(false))
+	assert.False(t, v.Valid())
+	assert.Equal(t, false || (true && false), v.Valid())
+	assert.NotEmpty(t, v.Errors())
+}
+
+func TestValidatorOmitBooleanOrElseOperatorWithCheck(t *testing.T) {
+	var v *valgo.Validation
+
+	// Check are Non-Short-circuited operations
+
+	var _true = true
+	var _false = false
+
+	val := omit.Val[bool]{}
+	val.Set(true)
+
+	// Testing OrElse operation with left valid (short-circuits, right not evaluated)
+	v = valgo.Check(OmitBoolean(val).EqualTo(true).OrElse().EqualTo(false))
+	assert.True(t, v.Valid())
+	assert.Equal(t, _true, v.Valid())
+	assert.Empty(t, v.Errors())
+
+	// Testing OrElse operation with left invalid (right is evaluated and passes)
+	v = valgo.Check(OmitBoolean(val).EqualTo(false).OrElse().EqualTo(true))
+	assert.True(t, v.Valid())
+	assert.Equal(t, false || _true, v.Valid())
+	assert.Empty(t, v.Errors())
+
+	// Testing OrElse operation with both invalid
+	v = valgo.Check(OmitBoolean(val).EqualTo(false).OrElse().EqualTo(false))
+	assert.False(t, v.Valid())
+	assert.Equal(t, _false || false, v.Valid())
+	assert.NotEmpty(t, v.Errors())
+
+	// Testing OrElse with Unset (left succeeds, short-circuits)
+	unsetVal := omit.Val[bool]{}
+	v = valgo.Check(OmitBoolean(unsetVal).Not().Set().OrElse().EqualTo(true))
+	assert.True(t, v.Valid())
+	assert.Equal(t, _true, v.Valid())
+	assert.Empty(t, v.Errors())
+
+	// Testing OrElse with Unset (left fails, right is evaluated)
+	val2 := omit.Val[bool]{}
+	val2.Set(true)
+	v = valgo.Check(OmitBoolean(val2).Not().Set().OrElse().EqualTo(true))
+	assert.True(t, v.Valid())
+	assert.Equal(t, false || _true, v.Valid())
+	assert.Empty(t, v.Errors())
+
+	// Testing OrElse precedence: A.OrElse().B.C == A OR (B AND C)
+	v = valgo.Check(OmitBoolean(val).EqualTo(true).OrElse().EqualTo(true).EqualTo(true))
+	assert.True(t, v.Valid())
+	assert.Equal(t, _true, v.Valid())
+	assert.Empty(t, v.Errors())
+
+	// Testing OrElse precedence: A.OrElse().B.C (A fails, B AND C evaluated)
+	v = valgo.Check(OmitBoolean(val).EqualTo(false).OrElse().EqualTo(true).EqualTo(true))
+	assert.True(t, v.Valid())
+	assert.Equal(t, false || (_true && true), v.Valid())
+	assert.Empty(t, v.Errors())
+
+	// Testing OrElse precedence: A.OrElse().B.C (A fails, B AND C fails)
+	v = valgo.Check(OmitBoolean(val).EqualTo(false).OrElse().EqualTo(true).EqualTo(false))
+	assert.False(t, v.Valid())
+	assert.Equal(t, false || (true && false), v.Valid())
+	assert.NotEmpty(t, v.Errors())
+}
